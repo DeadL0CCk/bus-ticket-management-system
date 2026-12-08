@@ -1,0 +1,111 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Drawing;
+using System.Windows.Forms;
+using BusTicketingSystem.Entities;
+
+namespace BusTicketingSystem.Forms
+{
+    internal static class DashboardHelper
+    {
+        public static string FormatUserHeader(User user)
+        {
+            return $"Signed in as {user.FullName}  |  Role: {user.Role}  |  ID: {user.UserId}";
+        }
+
+        public static void LoadTrips(User user, string? searchKeyword, DataGridView grid, Label? resultLabel = null)
+        {
+            try
+            {
+                DataTable trips = user.SearchTrips(searchKeyword);
+                grid.DataSource = trips;
+                StyleGrid(grid);
+
+                FormatColumnIfPresent(grid, "Departure", "dd MMM yyyy, hh:mm tt");
+                FormatColumnIfPresent(grid, "Arrival", "dd MMM yyyy, hh:mm tt");
+                FormatColumnIfPresent(grid, "Fare", "N2");
+
+                if (resultLabel != null)
+                {
+                    resultLabel.Text = trips.Rows.Count == 0
+                        ? "No matching trips found."
+                        : $"Showing {trips.Rows.Count} trip(s)";
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Failed to load trip schedule:\n\n{ex.Message}",
+                    "Trip Search Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
+        }
+
+        public static void OpenModalAndRefreshTrips(
+            Form owner,
+            Form dialog,
+            User user,
+            string? searchKeyword,
+            DataGridView grid,
+            Label? resultLabel = null)
+        {
+            using (dialog)
+            {
+                dialog.ShowDialog(owner);
+            }
+
+            LoadTrips(user, searchKeyword, grid, resultLabel);
+        }
+
+        public static void StyleGrid(DataGridView grid)
+        {
+            grid.EnableHeadersVisualStyles = false;
+            grid.ColumnHeadersDefaultCellStyle.BackColor = Color.FromArgb(15, 23, 42);
+            grid.ColumnHeadersDefaultCellStyle.ForeColor = Color.White;
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            grid.ColumnHeadersHeight = 36;
+
+            grid.DefaultCellStyle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
+            grid.DefaultCellStyle.ForeColor = Color.FromArgb(15, 23, 42);
+            grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(219, 234, 254);
+            grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
+            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
+            grid.RowTemplate.Height = 32;
+        }
+
+        public static void FormatColumnIfPresent(DataGridView grid, string columnName, string format)
+        {
+            DataGridViewColumn? column = grid.Columns[columnName];
+            if (column != null)
+            {
+                column.DefaultCellStyle.Format = format;
+            }
+        }
+
+        public static void HideColumnIfPresent(DataGridView grid, string columnName)
+        {
+            DataGridViewColumn? column = grid.Columns[columnName];
+            if (column != null)
+            {
+                column.Visible = false;
+            }
+        }
+
+        public static IReadOnlyList<string> GenerateSeatLabels(int totalSeats)
+        {
+            var labels = new List<string>(totalSeats);
+            for (int i = 0; i < totalSeats; i++)
+            {
+                int rowIndex = i / 4;
+                int seatCol = (i % 4) + 1;
+                string rowPrefix = rowIndex < 26
+                    ? ((char)('A' + rowIndex)).ToString()
+                    : $"R{rowIndex + 1}-";
+                labels.Add($"{rowPrefix}{seatCol}");
+            }
+            return labels;
+        }
+    }
+}
