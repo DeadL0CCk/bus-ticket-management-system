@@ -92,20 +92,5 @@ namespace BusTicketingSystem.Forms
                 column.Visible = false;
             }
         }
-
-        public static IReadOnlyList<string> GenerateSeatLabels(int totalSeats)
-        {
-            var labels = new List<string>(totalSeats);
-            for (int i = 0; i < totalSeats; i++)
-            {
-                int rowIndex = i / 4;
-                int seatCol = (i % 4) + 1;
-                string rowPrefix = rowIndex < 26
-                    ? ((char)('A' + rowIndex)).ToString()
-                    : $"R{rowIndex + 1}-";
-                labels.Add($"{rowPrefix}{seatCol}");
-            }
-            return labels;
-        }
     }
 }

@@ -9,7 +9,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Data.SqlClient" Version="4.9.1" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\car-seat.png" />
+    <None Update="Assets\car-seat.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

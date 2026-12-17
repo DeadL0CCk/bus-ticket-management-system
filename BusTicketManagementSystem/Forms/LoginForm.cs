@@ -105,5 +105,10 @@ namespace BusTicketingSystem.Forms
             registerForm.Show();
             this.Hide();
         }
+
+        private void txtUserId_TextChanged(object sender, EventArgs e)
+        {
+
+        }
     }
 }

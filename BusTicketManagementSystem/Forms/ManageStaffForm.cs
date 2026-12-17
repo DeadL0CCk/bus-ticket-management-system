@@ -1,6 +1,6 @@
 using System;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
 using BusTicketingSystem.Database;
@@ -387,6 +387,11 @@ namespace BusTicketingSystem.Forms
             {
                 MessageBox.Show($"Failed to delete staff:\n\n{ex.Message}", "Delete Staff Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void lblPasswordHint_Click(object sender, EventArgs e)
+        {
+
         }
     }
 }

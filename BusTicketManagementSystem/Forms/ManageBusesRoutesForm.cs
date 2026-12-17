@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
@@ -44,7 +44,8 @@ namespace BusTicketingSystem.Forms
             {
                 var db = new DbConnection();
                 const string sql = @"
-                    SELECT type_id, type_name + ' (' + CAST(fare_multiplier AS VARCHAR(10)) + 'x)' AS display_name
+                    SELECT type_id, type_name, fare_multiplier,
+                           type_name + ' (' + CAST(fare_multiplier AS VARCHAR(10)) + 'x)' AS display_name
                     FROM BUS_TYPE
                     ORDER BY type_id ASC";
 
@@ -183,6 +184,33 @@ namespace BusTicketingSystem.Forms
             return true;
         }
 
+        /// <summary>
+        /// Every coach uses 3 seats per row, so the seat map shows 3 columns:
+        /// A1, B1, C1, D1 in the first column, then the A2 and A3 seats.
+        /// </summary>
+        private static int GetSeatsPerRow() => SeatsPerRow;
+
+        private const int SeatsPerRow = 3;
+
+        /// <summary>
+        /// Builds row-first seat names: A1, A2, A3, B1, B2, B3, ...
+        /// </summary>
+        private static IReadOnlyList<string> GenerateSeatLabels(int totalSeats, int seatsPerRow)
+        {
+            var labels = new List<string>(totalSeats);
+            for (int i = 0; i < totalSeats; i++)
+            {
+                int rowIndex = i / seatsPerRow;
+                int colIndex = i % seatsPerRow;
+                string rowPrefix = rowIndex < 26
+                    ? ((char)('A' + rowIndex)).ToString()
+                    : $"R{rowIndex + 1}-";
+                labels.Add($"{rowPrefix}{colIndex + 1}");
+            }
+
+            return labels;
+        }
+
         private void btnBusAdd_Click(object? sender, EventArgs e)
         {
             if (!TryValidateBusInputs(out int typeId, out string coachNo, out int totalSeats))
@@ -217,7 +245,7 @@ namespace BusTicketingSystem.Forms
                         newBusId = Convert.ToInt32(busCmd.ExecuteScalar());
                     }
 
-                    IReadOnlyList<string> seatLabels = DashboardHelper.GenerateSeatLabels(totalSeats);
+                    IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, GetSeatsPerRow());
                     using (var seatCmd = new SqlCommand(insertSeatSql, conn, transaction))
                     {
                         seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = newBusId;
@@ -333,7 +361,7 @@ namespace BusTicketingSystem.Forms
 
                     if (totalSeats > existingSeats)
                     {
-                        IReadOnlyList<string> allLabels = DashboardHelper.GenerateSeatLabels(totalSeats);
+                        IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, GetSeatsPerRow());
                         const string insertMissingSeatSql = @"
                             IF NOT EXISTS (SELECT 1 FROM SEAT WHERE bus_id = @busId AND seat_no = @seatNo)
                                 INSERT INTO SEAT (bus_id, seat_no) VALUES (@busId, @seatNo)";

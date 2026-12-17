@@ -1,8 +1,13 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
-using System.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
+using System.Text;
 using System.Windows.Forms;
+using BusTicketingSystem.Controls;
 using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
 
@@ -11,14 +16,23 @@ namespace BusTicketingSystem.Forms
     public partial class BookingForm : Form
     {
         private readonly User _currentUser;
+        private readonly List<(int SeatId, string SeatNo)> _selectedSeats = new();
+
         private bool _isLoadingTrips;
         private int _selectedTripId;
         private string _selectedRouteSummary = string.Empty;
         private DateTime _selectedDeparture;
         private Bus? _selectedBus;
         private decimal _computedFare;
-        private Seat? _selectedSeat;
-        private Button? _selectedSeatButton;
+
+        /// <summary>
+        /// Designer-only constructor. Visual Studio needs one to open the form in
+        /// the designer. It is never used by the running application.
+        /// </summary>
+        public BookingForm()
+            : this(new CounterStaff(0, "Designer Preview", "-", null))
+        {
+        }
 
         public BookingForm(User currentUser)
         {
@@ -34,6 +48,13 @@ namespace BusTicketingSystem.Forms
                 lblTitle.Text = "Book Available Seat";
                 btnBookPrint.Text = "Book & Print";
             }
+
+            foreach (SeatButton seatButton in GetDesignerSeatButtons())
+            {
+                pnlSeatMap.BindSeatToolTip(seatButton);
+            }
+
+            UpdateSelectionSummary();
         }
 
         private void BookingForm_Load(object? sender, EventArgs e)
@@ -117,7 +138,8 @@ namespace BusTicketingSystem.Forms
         private void LoadSeatsForSelectedTrip()
         {
             ClearSeatSelection();
-            flpSeats.Controls.Clear();
+            HideDesignerSeatButtons();
+            pnlSeatMap.ClearSeats();
 
             object? selectedTripIdValue = dgvTrips.SelectedRows.Count == 0
                 ? null
@@ -129,7 +151,7 @@ namespace BusTicketingSystem.Forms
                 _selectedBus = null;
                 _computedFare = 0m;
                 lblSelectedTrip.Text = "Select a trip from the list to load available seats.";
-                lblComputedFare.Text = "Fare: BDT 0.00";
+                UpdateSelectionSummary();
                 return;
             }
 
@@ -179,7 +201,7 @@ namespace BusTicketingSystem.Forms
                 _computedFare = _selectedBus.CalculateFare(baseFare);
 
                 lblSelectedTrip.Text = $"Trip #{tripId}: {_selectedRouteSummary} ({_selectedBus.CoachNo}, {_selectedBus.TypeName}) | {_selectedDeparture:dd MMM, hh:mm tt}";
-                lblComputedFare.Text = $"Fare: BDT {_computedFare:N2} ({_selectedBus.GetType().Name})";
+                UpdateSelectionSummary();
 
                 const string seatSql = @"
                     SELECT
@@ -199,16 +221,7 @@ namespace BusTicketingSystem.Forms
                     new SqlParameter("@busId", SqlDbType.Int) { Value = busId }
                 });
 
-                foreach (DataRow seatRow in seatTable.Rows)
-                {
-                    var seat = new Seat(
-                        Convert.ToInt32(seatRow["seat_id"]),
-                        busId,
-                        Convert.ToString(seatRow["seat_no"]) ?? string.Empty,
-                        Convert.ToInt32(seatRow["is_booked"]) == 1);
-
-                    flpSeats.Controls.Add(CreateSeatButton(seat));
-                }
+                RenderSeatMap(busId, seatTable);
             }
             catch (Exception ex)
             {
@@ -220,70 +233,128 @@ namespace BusTicketingSystem.Forms
             }
         }
 
-        private Button CreateSeatButton(Seat seat)
+        /// <summary>
+        /// Maps fetched seats onto the Designer-placed SeatButtons in their 1+2 Designer
+        /// positions when the bus has 12 or fewer seats, or falls back to dynamic 1+2
+        /// rendering when a bus has more than 12 seats.
+        /// </summary>
+        private void RenderSeatMap(int busId, DataTable seatTable)
         {
-            var btn = new Button
+            var seats = new List<Seat>(seatTable.Rows.Count);
+            foreach (DataRow seatRow in seatTable.Rows)
             {
-                Text = seat.SeatNo,
-                Tag = seat,
-                Size = new Size(72, 42),
-                Margin = new Padding(5),
-                FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
-                UseVisualStyleBackColor = false
+                seats.Add(new Seat(
+                    Convert.ToInt32(seatRow["seat_id"]),
+                    busId,
+                    Convert.ToString(seatRow["seat_no"]) ?? string.Empty,
+                    Convert.ToInt32(seatRow["is_booked"]) == 1));
+            }
+
+            SeatButton[] designerButtons = GetDesignerSeatButtons();
+
+            if (seats.Count <= designerButtons.Length)
+            {
+                pnlSeatMap.ClearSeats();
+                pnlSeatMap.DriverBarModeText = "1+2";
+
+                for (int i = 0; i < designerButtons.Length; i++)
+                {
+                    SeatButton btn = designerButtons[i];
+                    if (i < seats.Count)
+                    {
+                        Seat seat = seats[i];
+                        btn.Text = seat.SeatNo;
+                        btn.Tag = seat;
+                        btn.SeatState = seat.IsBooked ? SeatState.Taken : SeatState.Available;
+                        btn.Enabled = !seat.IsBooked;
+                        btn.Visible = true;
+                        pnlSeatMap.UpdateSeatToolTip(btn);
+                    }
+                    else
+                    {
+                        btn.Tag = null;
+                        btn.Visible = false;
+                    }
+                }
+
+                return;
+            }
+
+            HideDesignerSeatButtons();
+            pnlSeatMap.RenderSeats(seats, true);
+        }
+
+        private SeatButton[] GetDesignerSeatButtons()
+        {
+            return new[]
+            {
+                btnSeatA1, btnSeatA2, btnSeatA3,
+                btnSeatB1, btnSeatB2, btnSeatB3,
+                btnSeatC1, btnSeatC2, btnSeatC3,
+                btnSeatD1, btnSeatD2, btnSeatD3
             };
+        }
 
-            if (seat.IsBooked)
+        private void HideDesignerSeatButtons()
+        {
+            foreach (SeatButton btn in GetDesignerSeatButtons())
             {
-                btn.Enabled = false;
-                btn.BackColor = Color.FromArgb(254, 202, 202);
-                btn.ForeColor = Color.FromArgb(153, 27, 27);
-                btn.FlatAppearance.BorderColor = Color.FromArgb(248, 113, 113);
-                btn.FlatAppearance.BorderSize = 1;
+                btn.Tag = null;
+                btn.Visible = false;
             }
-            else
-            {
-                btn.Enabled = true;
-                btn.Cursor = Cursors.Hand;
-                btn.BackColor = Color.FromArgb(241, 245, 249);
-                btn.ForeColor = Color.FromArgb(15, 23, 42);
-                btn.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
-                btn.FlatAppearance.BorderSize = 1;
-                btn.Click += SeatButton_Click;
-            }
-
-            return btn;
         }
 
         private void SeatButton_Click(object? sender, EventArgs e)
         {
-            if (sender is not Button clickedButton || clickedButton.Tag is not Seat seat || seat.IsBooked)
+            if (sender is not SeatButton seatButton || seatButton.Tag is not Seat seat)
             {
                 return;
             }
 
-            if (_selectedSeatButton != null)
+            ToggleSeatSelection(seatButton, seat);
+        }
+
+        private void pnlSeatMap_SeatClicked(object? sender, SeatClickedEventArgs e)
+        {
+            ToggleSeatSelection(e.SeatButton, e.Seat);
+        }
+
+        private void ToggleSeatSelection(SeatButton seatButton, Seat seat)
+        {
+            if (seat.IsBooked)
             {
-                _selectedSeatButton.BackColor = Color.FromArgb(241, 245, 249);
-                _selectedSeatButton.ForeColor = Color.FromArgb(15, 23, 42);
-                _selectedSeatButton.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+                return;
             }
 
-            _selectedSeat = seat;
-            _selectedSeatButton = clickedButton;
+            if (seatButton.SeatState == SeatState.Selected)
+            {
+                seatButton.SeatState = SeatState.Available;
+                _selectedSeats.RemoveAll(s => s.SeatId == seat.SeatId);
+            }
+            else
+            {
+                seatButton.SeatState = SeatState.Selected;
+                _selectedSeats.Add((seat.SeatId, seat.SeatNo));
+            }
 
-            clickedButton.BackColor = Color.FromArgb(37, 99, 235);
-            clickedButton.ForeColor = Color.White;
-            clickedButton.FlatAppearance.BorderColor = Color.FromArgb(29, 78, 216);
+            UpdateSelectionSummary();
+        }
 
-            lblSelectedSeat.Text = $"Selected Seat: {seat.SeatNo}";
+        private void UpdateSelectionSummary()
+        {
+            int count = _selectedSeats.Count;
+
+            lblTicketCount.Text = $"No. of Tickets: {count}";
+            lblSelectedSeats.Text = count == 0
+                ? "Selected Seats: None"
+                : $"Selected Seats: {string.Join(", ", _selectedSeats.Select(s => s.SeatNo))}";
+            lblComputedFare.Text = $"Total Fare: BDT {_computedFare * count:N2}";
         }
 
         private void ClearSeatSelection()
         {
-            _selectedSeat = null;
-            _selectedSeatButton = null;
-            lblSelectedSeat.Text = "Selected Seat: None";
+            _selectedSeats.Clear();
+            UpdateSelectionSummary();
         }
 
         private void btnBookPrint_Click(object? sender, EventArgs e)
@@ -304,9 +375,13 @@ namespace BusTicketingSystem.Forms
                 return;
             }
 
-            if (_selectedSeat == null)
+            if (_selectedSeats.Count == 0)
             {
-                MessageBox.Show("Please click an available seat from the seat map.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(
+                    "Please click at least one available seat from the seat map.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
                 return;
             }
 
@@ -324,17 +399,19 @@ namespace BusTicketingSystem.Forms
             }
 
             int? issuedBy = _currentUser is CounterStaff ? _currentUser.UserId : null;
+            List<(int SeatId, string SeatNo)> seatsToBook = _selectedSeats.ToList();
+            string seatListText = string.Join(", ", seatsToBook.Select(s => s.SeatNo));
 
             btnBookPrint.Enabled = false;
             Cursor = Cursors.WaitCursor;
 
             try
             {
-                IBillable payment = ExecuteBookingTransaction(
+                (Payment payment, List<string> ticketLines) = ExecuteBookingTransaction(
                     passengerId,
                     issuedBy,
                     _selectedTripId,
-                    _selectedSeat,
+                    seatsToBook,
                     _computedFare,
                     paymentMethod,
                     passengerInfo,
@@ -342,9 +419,17 @@ namespace BusTicketingSystem.Forms
                     _selectedBus.CoachNo,
                     _selectedDeparture);
 
+                var receipt = new StringBuilder();
+                receipt.AppendLine(payment.PrintReceipt());
+                receipt.AppendLine("Tickets in this booking:");
+                foreach (string line in ticketLines)
+                {
+                    receipt.AppendLine("  " + line);
+                }
+
                 MessageBox.Show(
-                    payment.PrintReceipt(),
-                    "Ticket Booked & Receipt Printed",
+                    receipt.ToString(),
+                    "Tickets Booked & Receipt Printed",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
 
@@ -353,7 +438,7 @@ namespace BusTicketingSystem.Forms
             catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
             {
                 MessageBox.Show(
-                    $"Seat {_selectedSeat.SeatNo} has already been booked for this trip.\nRefreshing seat availability.",
+                    $"One of the selected seats ({seatListText}) has already been booked for this trip.\nNo tickets were issued. Refreshing seat availability.",
                     "Seat Unavailable",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
@@ -452,12 +537,16 @@ namespace BusTicketingSystem.Forms
             }
         }
 
-        private static IBillable ExecuteBookingTransaction(
+        /// <summary>
+        /// Books every selected seat in one transaction: one TICKET ('Booked') and one
+        /// PAYMENT ('Paid') per seat. Any failure rolls the whole booking back.
+        /// </summary>
+        private static (Payment Payment, List<string> TicketLines) ExecuteBookingTransaction(
             int passengerId,
             int? issuedBy,
             int tripId,
-            Seat seat,
-            decimal fare,
+            IReadOnlyList<(int SeatId, string SeatNo)> seats,
+            decimal farePerSeat,
             string paymentMethod,
             string passengerInfo,
             string routeSummary,
@@ -481,56 +570,79 @@ namespace BusTicketingSystem.Forms
             using SqlTransaction transaction = conn.BeginTransaction();
             try
             {
-                int ticketId;
-                using (var ticketCmd = new SqlCommand(insertTicketSql, conn, transaction))
+                var ticketLines = new List<string>();
+                var bookedSeatLabels = new List<string>();
+                int firstTicketId = 0;
+                int firstPaymentId = 0;
+                DateTime firstPaidAt = DateTime.Now;
+                decimal totalPaid = 0m;
+
+                foreach ((int seatId, string seatNo) in seats)
                 {
-                    ticketCmd.Parameters.Add("@passengerId", SqlDbType.Int).Value = passengerId;
-                    ticketCmd.Parameters.Add("@issuedBy", SqlDbType.Int).Value = (object?)issuedBy ?? DBNull.Value;
-                    ticketCmd.Parameters.Add("@tripId", SqlDbType.Int).Value = tripId;
-                    ticketCmd.Parameters.Add("@seatId", SqlDbType.Int).Value = seat.SeatId;
-                    SqlParameter fareParam = ticketCmd.Parameters.Add("@fare", SqlDbType.Decimal);
-                    fareParam.Precision = 10;
-                    fareParam.Scale = 2;
-                    fareParam.Value = fare;
-
-                    ticketId = Convert.ToInt32(ticketCmd.ExecuteScalar());
-                }
-
-                int paymentId;
-                DateTime paidAt;
-                using (var paymentCmd = new SqlCommand(insertPaymentSql, conn, transaction))
-                {
-                    paymentCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
-                    SqlParameter amountParam = paymentCmd.Parameters.Add("@amount", SqlDbType.Decimal);
-                    amountParam.Precision = 10;
-                    amountParam.Scale = 2;
-                    amountParam.Value = fare;
-                    paymentCmd.Parameters.Add("@method", SqlDbType.VarChar, 20).Value = paymentMethod;
-
-                    using SqlDataReader reader = paymentCmd.ExecuteReader();
-                    if (!reader.Read())
+                    int ticketId;
+                    using (var ticketCmd = new SqlCommand(insertTicketSql, conn, transaction))
                     {
-                        throw new InvalidOperationException("Payment record could not be created.");
+                        ticketCmd.Parameters.Add("@passengerId", SqlDbType.Int).Value = passengerId;
+                        ticketCmd.Parameters.Add("@issuedBy", SqlDbType.Int).Value = (object?)issuedBy ?? DBNull.Value;
+                        ticketCmd.Parameters.Add("@tripId", SqlDbType.Int).Value = tripId;
+                        ticketCmd.Parameters.Add("@seatId", SqlDbType.Int).Value = seatId;
+                        SqlParameter fareParam = ticketCmd.Parameters.Add("@fare", SqlDbType.Decimal);
+                        fareParam.Precision = 10;
+                        fareParam.Scale = 2;
+                        fareParam.Value = farePerSeat;
+
+                        ticketId = Convert.ToInt32(ticketCmd.ExecuteScalar());
                     }
 
-                    paymentId = Convert.ToInt32(reader["payment_id"]);
-                    paidAt = Convert.ToDateTime(reader["paid_at"]);
+                    int paymentId;
+                    DateTime paidAt;
+                    using (var paymentCmd = new SqlCommand(insertPaymentSql, conn, transaction))
+                    {
+                        paymentCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
+                        SqlParameter amountParam = paymentCmd.Parameters.Add("@amount", SqlDbType.Decimal);
+                        amountParam.Precision = 10;
+                        amountParam.Scale = 2;
+                        amountParam.Value = farePerSeat;
+                        paymentCmd.Parameters.Add("@method", SqlDbType.VarChar, 20).Value = paymentMethod;
+
+                        using SqlDataReader reader = paymentCmd.ExecuteReader();
+                        if (!reader.Read())
+                        {
+                            throw new InvalidOperationException("Payment record could not be created.");
+                        }
+
+                        paymentId = Convert.ToInt32(reader["payment_id"]);
+                        paidAt = Convert.ToDateTime(reader["paid_at"]);
+                    }
+
+                    if (firstTicketId == 0)
+                    {
+                        firstTicketId = ticketId;
+                        firstPaymentId = paymentId;
+                        firstPaidAt = paidAt;
+                    }
+
+                    totalPaid += farePerSeat;
+                    bookedSeatLabels.Add(seatNo);
+                    ticketLines.Add($"Ticket #{ticketId} | Seat {seatNo} | BDT {farePerSeat:N2} | Payment #{paymentId}");
                 }
 
                 transaction.Commit();
 
-                return new Payment(
-                    paymentId,
-                    ticketId,
-                    fare,
+                var payment = new Payment(
+                    firstPaymentId,
+                    firstTicketId,
+                    totalPaid,
                     paymentMethod,
                     "Paid",
-                    paidAt,
+                    firstPaidAt,
                     passengerInfo,
                     routeSummary,
                     coachNo,
-                    seat.SeatNo,
+                    string.Join(", ", bookedSeatLabels),
                     departureTime);
+
+                return (payment, ticketLines);
             }
             catch
             {
@@ -546,5 +658,26 @@ namespace BusTicketingSystem.Forms
                 throw;
             }
         }
+
+        private void lblSeatMapHeader_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblTripsTitle_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void lblPassengerId_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void pnlRight_Paint(object sender, PaintEventArgs e)
+        {
+
+        }
     }
 }
+
