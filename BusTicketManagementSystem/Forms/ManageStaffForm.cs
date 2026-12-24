@@ -208,35 +208,20 @@ namespace BusTicketingSystem.Forms
                     VALUES (@userId, @fullName, @phone, @email)";
 
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
-                    using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
-                    {
-                        loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
-                        loginCmd.ExecuteNonQuery();
-                    }
+                    using var loginCmd = new SqlCommand(insertLoginSql, conn, transaction);
+                    loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
+                    loginCmd.ExecuteNonQuery();
 
-                    using (var userCmd = new SqlCommand(insertUserSql, conn, transaction))
-                    {
-                        userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
-                        userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                        userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
-                        userCmd.ExecuteNonQuery();
-                    }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                    using var userCmd = new SqlCommand(insertUserSql, conn, transaction);
+                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
+                    userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
+                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
+                    userCmd.ExecuteNonQuery();
+                });
 
                 MessageBox.Show($"Counter Staff '{fullName}' added successfully.", "Staff Added", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();
@@ -270,25 +255,19 @@ namespace BusTicketingSystem.Forms
                 string? passwordHash = string.IsNullOrWhiteSpace(password) ? null : PasswordHasher.Hash(password);
 
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
                     const string updateUserSql = @"
                         UPDATE USERS
                         SET full_name = @fullName, phone = @phone, email = @email
                         WHERE user_id = @userId";
 
-                    using (var userCmd = new SqlCommand(updateUserSql, conn, transaction))
-                    {
-                        userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
-                        userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                        userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
-                        userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        userCmd.ExecuteNonQuery();
-                    }
+                    using var userCmd = new SqlCommand(updateUserSql, conn, transaction);
+                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
+                    userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
+                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
+                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+                    userCmd.ExecuteNonQuery();
 
                     if (passwordHash is not null)
                     {
@@ -302,14 +281,7 @@ namespace BusTicketingSystem.Forms
                         loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
                         loginCmd.ExecuteNonQuery();
                     }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                });
 
                 MessageBox.Show("Staff account updated successfully.", "Staff Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();
@@ -353,31 +325,16 @@ namespace BusTicketingSystem.Forms
             try
             {
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
-                    using (var userCmd = new SqlCommand("DELETE FROM USERS WHERE user_id = @userId", conn, transaction))
-                    {
-                        userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
-                        userCmd.ExecuteNonQuery();
-                    }
+                    using var userCmd = new SqlCommand("DELETE FROM USERS WHERE user_id = @userId", conn, transaction);
+                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
+                    userCmd.ExecuteNonQuery();
 
-                    using (var loginCmd = new SqlCommand("DELETE FROM LOGINS WHERE user_id = @userId AND role = 'CounterStaff'", conn, transaction))
-                    {
-                        loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
-                        loginCmd.ExecuteNonQuery();
-                    }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                    using var loginCmd = new SqlCommand("DELETE FROM LOGINS WHERE user_id = @userId AND role = 'CounterStaff'", conn, transaction);
+                    loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
+                    loginCmd.ExecuteNonQuery();
+                });
 
                 MessageBox.Show("Counter staff deleted successfully.", "Staff Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();

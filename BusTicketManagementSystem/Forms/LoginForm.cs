@@ -106,14 +106,5 @@ namespace BusTicketingSystem.Forms
             this.Hide();
         }
 
-        private void txtUserId_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void LoginForm_Load(object sender, EventArgs e)
-        {
-
-        }
     }
 }

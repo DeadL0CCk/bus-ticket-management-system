@@ -156,7 +156,6 @@ namespace BusTicketingSystem.Forms
             pnlRight.Padding = new Padding(16);
             pnlRight.Size = new Size(401, 683);
             pnlRight.TabIndex = 1;
-            pnlRight.Paint += pnlRight_Paint;
             // 
             // btnBookPrint
             // 
@@ -231,7 +230,6 @@ namespace BusTicketingSystem.Forms
             lblPassengerId.Size = new Size(172, 25);
             lblPassengerId.TabIndex = 0;
             lblPassengerId.Text = "Passenger User ID";
-            lblPassengerId.Click += lblPassengerId_Click;
             // 
             // lblComputedFare
             // 
@@ -573,7 +571,6 @@ namespace BusTicketingSystem.Forms
             lblSeatMapHeader.Size = new Size(196, 32);
             lblSeatMapHeader.TabIndex = 0;
             lblSeatMapHeader.Text = "Coach Seat Map";
-            lblSeatMapHeader.Click += lblSeatMapHeader_Click;
             // 
             // pnlTrips
             // 
@@ -617,7 +614,6 @@ namespace BusTicketingSystem.Forms
             lblTripsTitle.Size = new Size(180, 32);
             lblTripsTitle.TabIndex = 1;
             lblTripsTitle.Text = "Available Trips";
-            lblTripsTitle.Click += lblTripsTitle_Click;
             // 
             // pnlSearchBar
             // 

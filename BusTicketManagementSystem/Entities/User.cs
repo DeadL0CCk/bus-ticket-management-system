@@ -52,12 +52,15 @@ namespace BusTicketingSystem.Entities
                     t.departure_time AS [Departure],
                     t.arrival_time AS [Arrival],
                     CAST(ROUND(r.base_fare * bt.fare_multiplier, 2) AS DECIMAL(10, 2)) AS [Fare],
-                    (b.total_seats - COUNT(CASE WHEN tk.status <> 'Cancelled' THEN tk.ticket_id END)) AS [Available Seats]
+                    b.total_seats - (
+                        SELECT COUNT(*)
+                        FROM TICKET tk
+                        WHERE tk.trip_id = t.trip_id AND tk.status <> 'Cancelled'
+                    ) AS [Available Seats]
                 FROM TRIP t
                 INNER JOIN ROUTE r ON t.route_id = r.route_id
                 INNER JOIN BUS b ON t.bus_id = b.bus_id
                 INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
-                LEFT JOIN TICKET tk ON t.trip_id = tk.trip_id
                 WHERE (@keyword = ''
                     OR CAST(t.trip_id AS VARCHAR(20)) LIKE @pattern
                     OR r.origin LIKE @pattern
@@ -66,17 +69,6 @@ namespace BusTicketingSystem.Entities
                     OR bt.type_name LIKE @pattern
                     OR CONVERT(VARCHAR(30), t.departure_time, 120) LIKE @pattern
                     OR CONVERT(VARCHAR(30), t.departure_time, 107) LIKE @pattern)
-                GROUP BY
-                    t.trip_id,
-                    r.origin,
-                    r.destination,
-                    b.coach_no,
-                    bt.type_name,
-                    t.departure_time,
-                    t.arrival_time,
-                    r.base_fare,
-                    bt.fare_multiplier,
-                    b.total_seats
                 ORDER BY t.departure_time ASC, t.trip_id ASC";
 
             string trimmed = keyword?.Trim() ?? string.Empty;

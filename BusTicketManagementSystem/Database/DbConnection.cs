@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 
@@ -7,75 +7,65 @@ namespace BusTicketingSystem.Database
     public class DbConnection
     {
         private readonly string _connStr =
-        @"Data Source=DEADLOCK-PC\MSSQLSERVER01;Initial Catalog=BusTicketingDB;Integrated Security=True;Encrypt=False;TrustServerCertificate=True;";
+            @"Data Source=DEADLOCK-PC\MSSQLSERVER01;Initial Catalog=BusTicketingDB;Integrated Security=True;Encrypt=False;TrustServerCertificate=True;";
 
         public SqlConnection GetConnection()
         {
             return new SqlConnection(_connStr);
         }
 
-        public DataTable ExecuteQuery(string query, SqlParameter[] parameters = null)
+        public DataTable ExecuteQuery(string query, SqlParameter[]? parameters = null)
         {
-            DataTable dt = new DataTable();
-            try
-            {
-                using (SqlConnection conn = GetConnection())
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    if (parameters != null)
-                        cmd.Parameters.AddRange(parameters);
-
-                    using (SqlDataAdapter adapter = new SqlDataAdapter(cmd))
-                    {
-                        adapter.Fill(dt);
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Database query error: " + ex.Message, ex);
-            }
-            return dt;
+            var table = new DataTable();
+            using SqlConnection conn = GetConnection();
+            using SqlCommand cmd = CreateCommand(query, conn, parameters);
+            using var adapter = new SqlDataAdapter(cmd);
+            adapter.Fill(table);
+            return table;
         }
 
-        public int ExecuteNonQuery(string query, SqlParameter[] parameters = null)
+        public int ExecuteNonQuery(string query, SqlParameter[]? parameters = null)
         {
+            using SqlConnection conn = GetConnection();
+            using SqlCommand cmd = CreateCommand(query, conn, parameters);
+            conn.Open();
+            return cmd.ExecuteNonQuery();
+        }
+
+        public object? ExecuteScalar(string query, SqlParameter[]? parameters = null)
+        {
+            using SqlConnection conn = GetConnection();
+            using SqlCommand cmd = CreateCommand(query, conn, parameters);
+            conn.Open();
+            return cmd.ExecuteScalar();
+        }
+
+        public void ExecuteInTransaction(Action<SqlConnection, SqlTransaction> work)
+        {
+            using SqlConnection conn = GetConnection();
+            conn.Open();
+            using SqlTransaction transaction = conn.BeginTransaction();
             try
             {
-                using (SqlConnection conn = GetConnection())
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    if (parameters != null)
-                        cmd.Parameters.AddRange(parameters);
-
-                    conn.Open();
-                    return cmd.ExecuteNonQuery();
-                }
+                work(conn, transaction);
+                transaction.Commit();
             }
-            catch (Exception ex)
+            catch
             {
-                throw new Exception("Database update error: " + ex.Message, ex);
+                try { transaction.Rollback(); } catch { }
+                throw;
             }
         }
 
-        public object ExecuteScalar(string query, SqlParameter[] parameters = null)
+        private static SqlCommand CreateCommand(string query, SqlConnection conn, SqlParameter[]? parameters)
         {
-            try
+            var cmd = new SqlCommand(query, conn);
+            if (parameters != null)
             {
-                using (SqlConnection conn = GetConnection())
-                using (SqlCommand cmd = new SqlCommand(query, conn))
-                {
-                    if (parameters != null)
-                        cmd.Parameters.AddRange(parameters);
+                cmd.Parameters.AddRange(parameters);
+            }
 
-                    conn.Open();
-                    return cmd.ExecuteScalar();
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Database scalar error: " + ex.Message, ex);
-            }
+            return cmd;
         }
     }
 }

@@ -65,6 +65,28 @@ namespace BusTicketingSystem.Forms
             LoadTrips(user, searchKeyword, grid, resultLabel);
         }
 
+        public static void SelectTripRow(DataGridView grid, int tripId)
+        {
+            if (grid.Rows.Count == 0)
+            {
+                return;
+            }
+
+            DataGridViewRow targetRow = grid.Rows[0];
+            foreach (DataGridViewRow row in grid.Rows)
+            {
+                object? value = row.Cells["Trip ID"].Value;
+                if (value != null && value != DBNull.Value && Convert.ToInt32(value) == tripId)
+                {
+                    targetRow = row;
+                    break;
+                }
+            }
+
+            targetRow.Selected = true;
+            grid.CurrentCell = targetRow.Cells[0];
+        }
+
         public static void StyleGrid(DataGridView grid)
         {
             grid.EnableHeadersVisualStyles = false;

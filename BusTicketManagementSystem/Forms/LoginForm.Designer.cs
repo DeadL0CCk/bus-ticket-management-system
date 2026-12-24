@@ -174,7 +174,6 @@ namespace BusTicketingSystem.Forms
             txtUserId.PlaceholderText = "Enter numeric User ID (e.g. 1001)";
             txtUserId.Size = new Size(392, 40);
             txtUserId.TabIndex = 1;
-            txtUserId.TextChanged += txtUserId_TextChanged;
             // 
             // lblUserId
             // 
@@ -214,7 +213,6 @@ namespace BusTicketingSystem.Forms
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Bus Ticketing System - Sign In";
-            Load += LoginForm_Load;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlCard.ResumeLayout(false);

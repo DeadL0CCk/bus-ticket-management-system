@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using Microsoft.Data.SqlClient;
-using System.Drawing;
-using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
@@ -97,28 +95,7 @@ namespace BusTicketingSystem.Forms
             {
                 DashboardHelper.LoadTrips(_currentUser, txtSearch.Text, dgvTrips);
 
-                if (dgvTrips.Rows.Count > 0)
-                {
-                    DataGridViewRow targetRow = dgvTrips.Rows[0];
-                    foreach (DataGridViewRow row in dgvTrips.Rows)
-                    {
-                        object? tripIdValue = row.Cells["Trip ID"].Value;
-                        if (tripIdValue == null || tripIdValue == DBNull.Value)
-                        {
-                            continue;
-                        }
-
-                        if (Convert.ToInt32(tripIdValue) == previousTripId)
-                        {
-                            targetRow = row;
-                            break;
-                        }
-                    }
-
-                    targetRow.Selected = true;
-                    dgvTrips.CurrentCell = targetRow.Cells[0];
-                }
-
+                DashboardHelper.SelectTripRow(dgvTrips, previousTripId);
                 LoadSeatsForSelectedTrip();
             }
             catch (Exception ex)
@@ -564,19 +541,13 @@ namespace BusTicketingSystem.Forms
                 VALUES (@ticketId, @amount, @method, 'Paid')";
 
             var db = new DbConnection();
-            using SqlConnection conn = db.GetConnection();
-            conn.Open();
+            var ticketLines = new List<string>();
+            int firstTicketId = 0;
+            int firstPaymentId = 0;
+            DateTime firstPaidAt = DateTime.Now;
 
-            using SqlTransaction transaction = conn.BeginTransaction();
-            try
+            db.ExecuteInTransaction((conn, transaction) =>
             {
-                var ticketLines = new List<string>();
-                var bookedSeatLabels = new List<string>();
-                int firstTicketId = 0;
-                int firstPaymentId = 0;
-                DateTime firstPaidAt = DateTime.Now;
-                decimal totalPaid = 0m;
-
                 foreach ((int seatId, string seatNo) in seats)
                 {
                     int ticketId;
@@ -615,69 +586,33 @@ namespace BusTicketingSystem.Forms
                         paidAt = Convert.ToDateTime(reader["paid_at"]);
                     }
 
-                    if (firstTicketId == 0)
+                    if (ticketLines.Count == 0)
                     {
                         firstTicketId = ticketId;
                         firstPaymentId = paymentId;
                         firstPaidAt = paidAt;
                     }
 
-                    totalPaid += farePerSeat;
-                    bookedSeatLabels.Add(seatNo);
                     ticketLines.Add($"Ticket #{ticketId} | Seat {seatNo} | BDT {farePerSeat:N2} | Payment #{paymentId}");
                 }
+            });
 
-                transaction.Commit();
+            var payment = new Payment(
+                firstPaymentId,
+                firstTicketId,
+                seats.Count * farePerSeat,
+                paymentMethod,
+                "Paid",
+                firstPaidAt,
+                passengerInfo,
+                routeSummary,
+                coachNo,
+                string.Join(", ", seats.Select(s => s.SeatNo)),
+                departureTime);
 
-                var payment = new Payment(
-                    firstPaymentId,
-                    firstTicketId,
-                    totalPaid,
-                    paymentMethod,
-                    "Paid",
-                    firstPaidAt,
-                    passengerInfo,
-                    routeSummary,
-                    coachNo,
-                    string.Join(", ", bookedSeatLabels),
-                    departureTime);
-
-                return (payment, ticketLines);
-            }
-            catch
-            {
-                try
-                {
-                    transaction.Rollback();
-                }
-                catch
-                {
-                    // Preserve original booking error.
-                }
-
-                throw;
-            }
+            return (payment, ticketLines);
         }
 
-        private void lblSeatMapHeader_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblTripsTitle_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void lblPassengerId_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void pnlRight_Paint(object sender, PaintEventArgs e)
-        {
-
-        }
     }
 }
 

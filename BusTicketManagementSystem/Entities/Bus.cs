@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 namespace BusTicketingSystem.Entities
 {
@@ -33,7 +33,10 @@ namespace BusTicketingSystem.Entities
         /// <summary>
         /// Computes the final ticket fare from a route's base fare.
         /// </summary>
-        public abstract decimal CalculateFare(decimal baseFare);
+        public decimal CalculateFare(decimal baseFare)
+        {
+            return Math.Round(baseFare * FareMultiplier, 2, MidpointRounding.AwayFromZero);
+        }
 
         public static Bus Create(
             int busId,
@@ -43,12 +46,12 @@ namespace BusTicketingSystem.Entities
             string typeName,
             decimal fareMultiplier)
         {
-            if (typeName.Contains("Non", StringComparison.OrdinalIgnoreCase) || fareMultiplier <= 1.00m)
+            if (fareMultiplier > 1.00m)
             {
-                return new NonACBus(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier);
+                return new ACBus(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier);
             }
 
-            return new ACBus(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier);
+            return new NonACBus(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier);
         }
     }
 
@@ -64,12 +67,6 @@ namespace BusTicketingSystem.Entities
             : base(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier)
         {
         }
-
-        public override decimal CalculateFare(decimal baseFare)
-        {
-            decimal multiplier = FareMultiplier > 0m ? FareMultiplier : 1.50m;
-            return Math.Round(baseFare * multiplier, 2, MidpointRounding.AwayFromZero);
-        }
     }
 
     public sealed class NonACBus : Bus
@@ -83,12 +80,6 @@ namespace BusTicketingSystem.Entities
             decimal fareMultiplier = 1.00m)
             : base(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier)
         {
-        }
-
-        public override decimal CalculateFare(decimal baseFare)
-        {
-            decimal multiplier = FareMultiplier > 0m ? FareMultiplier : 1.00m;
-            return Math.Round(baseFare * multiplier, 2, MidpointRounding.AwayFromZero);
         }
     }
 }

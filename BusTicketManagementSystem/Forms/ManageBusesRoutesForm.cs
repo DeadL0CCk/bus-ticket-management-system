@@ -184,12 +184,7 @@ namespace BusTicketingSystem.Forms
             return true;
         }
 
-        /// <summary>
-        /// Every coach uses 3 seats per row, so the seat map shows 3 columns:
-        /// A1, B1, C1, D1 in the first column, then the A2 and A3 seats.
-        /// </summary>
-        private static int GetSeatsPerRow() => SeatsPerRow;
-
+        // Every coach uses 3 seats per row: A1, A2, A3, B1, B2, B3, ...
         private const int SeatsPerRow = 3;
 
         /// <summary>
@@ -230,11 +225,7 @@ namespace BusTicketingSystem.Forms
                     VALUES (@busId, @seatNo)";
 
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
                     int newBusId;
                     using (var busCmd = new SqlCommand(insertBusSql, conn, transaction))
@@ -245,26 +236,17 @@ namespace BusTicketingSystem.Forms
                         newBusId = Convert.ToInt32(busCmd.ExecuteScalar());
                     }
 
-                    IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, GetSeatsPerRow());
-                    using (var seatCmd = new SqlCommand(insertSeatSql, conn, transaction))
+                    IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, SeatsPerRow);
+                    using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
+                    seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = newBusId;
+                    SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
+
+                    foreach (string label in seatLabels)
                     {
-                        seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = newBusId;
-                        SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
-
-                        foreach (string label in seatLabels)
-                        {
-                            seatNoParam.Value = label;
-                            seatCmd.ExecuteNonQuery();
-                        }
+                        seatNoParam.Value = label;
+                        seatCmd.ExecuteNonQuery();
                     }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                });
 
                 MessageBox.Show(
                     $"Bus '{coachNo}' added with {totalSeats} generated seats.",
@@ -331,59 +313,38 @@ namespace BusTicketingSystem.Forms
             try
             {
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
                     const string updateBusSql = @"
                         UPDATE BUS
                         SET type_id = @typeId, coach_no = @coachNo, total_seats = @totalSeats
                         WHERE bus_id = @busId";
 
-                    using (var cmd = new SqlCommand(updateBusSql, conn, transaction))
-                    {
-                        cmd.Parameters.Add("@typeId", SqlDbType.Int).Value = typeId;
-                        cmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 50).Value = coachNo;
-                        cmd.Parameters.Add("@totalSeats", SqlDbType.Int).Value = totalSeats;
-                        cmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                        cmd.ExecuteNonQuery();
-                    }
+                    using var cmd = new SqlCommand(updateBusSql, conn, transaction);
+                    cmd.Parameters.Add("@typeId", SqlDbType.Int).Value = typeId;
+                    cmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 50).Value = coachNo;
+                    cmd.Parameters.Add("@totalSeats", SqlDbType.Int).Value = totalSeats;
+                    cmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
+                    cmd.ExecuteNonQuery();
 
-                    const string countSeatsSql = "SELECT COUNT(1) FROM SEAT WHERE bus_id = @busId";
-                    int existingSeats;
-                    using (var countCmd = new SqlCommand(countSeatsSql, conn, transaction))
+                    if (totalSeats > currentTotalSeats)
                     {
-                        countCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                        existingSeats = Convert.ToInt32(countCmd.ExecuteScalar());
-                    }
+                        IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, SeatsPerRow);
+                        const string insertSeatSql = @"
+                            INSERT INTO SEAT (bus_id, seat_no)
+                            VALUES (@busId, @seatNo)";
 
-                    if (totalSeats > existingSeats)
-                    {
-                        IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, GetSeatsPerRow());
-                        const string insertMissingSeatSql = @"
-                            IF NOT EXISTS (SELECT 1 FROM SEAT WHERE bus_id = @busId AND seat_no = @seatNo)
-                                INSERT INTO SEAT (bus_id, seat_no) VALUES (@busId, @seatNo)";
-
-                        using var seatCmd = new SqlCommand(insertMissingSeatSql, conn, transaction);
+                        using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
                         seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
                         SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
 
-                        for (int i = existingSeats; i < allLabels.Count; i++)
+                        for (int i = currentTotalSeats; i < allLabels.Count; i++)
                         {
                             seatNoParam.Value = allLabels[i];
                             seatCmd.ExecuteNonQuery();
                         }
                     }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                });
 
                 MessageBox.Show("Bus updated successfully.", "Bus Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadBuses();
@@ -421,31 +382,16 @@ namespace BusTicketingSystem.Forms
             try
             {
                 var db = new DbConnection();
-                using SqlConnection conn = db.GetConnection();
-                conn.Open();
-
-                using SqlTransaction transaction = conn.BeginTransaction();
-                try
+                db.ExecuteInTransaction((conn, transaction) =>
                 {
-                    using (var seatCmd = new SqlCommand("DELETE FROM SEAT WHERE bus_id = @busId", conn, transaction))
-                    {
-                        seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                        seatCmd.ExecuteNonQuery();
-                    }
+                    using var seatCmd = new SqlCommand("DELETE FROM SEAT WHERE bus_id = @busId", conn, transaction);
+                    seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
+                    seatCmd.ExecuteNonQuery();
 
-                    using (var busCmd = new SqlCommand("DELETE FROM BUS WHERE bus_id = @busId", conn, transaction))
-                    {
-                        busCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                        busCmd.ExecuteNonQuery();
-                    }
-
-                    transaction.Commit();
-                }
-                catch
-                {
-                    try { transaction.Rollback(); } catch { }
-                    throw;
-                }
+                    using var busCmd = new SqlCommand("DELETE FROM BUS WHERE bus_id = @busId", conn, transaction);
+                    busCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
+                    busCmd.ExecuteNonQuery();
+                });
 
                 MessageBox.Show("Bus deleted successfully.", "Bus Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadBuses();

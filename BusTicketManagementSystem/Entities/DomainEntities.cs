@@ -101,10 +101,7 @@ namespace BusTicketingSystem.Entities
         /// </summary>
         public void Board(User staff)
         {
-            if (staff == null)
-            {
-                throw new ArgumentNullException(nameof(staff));
-            }
+            ArgumentNullException.ThrowIfNull(staff);
 
             if (!staff.CanBoardPassengers)
             {

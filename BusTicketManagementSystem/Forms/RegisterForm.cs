@@ -144,13 +144,10 @@ namespace BusTicketingSystem.Forms
                 VALUES (@userId, @fullName, @phone, @email)";
 
             var db = new DbConnection();
-            using SqlConnection conn = db.GetConnection();
-            conn.Open();
+            int userId = 0;
 
-            using SqlTransaction transaction = conn.BeginTransaction();
-            try
+            db.ExecuteInTransaction((conn, transaction) =>
             {
-                int userId;
                 using (var nextIdCmd = new SqlCommand(nextIdSql, conn, transaction))
                 {
                     userId = Convert.ToInt32(nextIdCmd.ExecuteScalar());
@@ -172,23 +169,9 @@ namespace BusTicketingSystem.Forms
                     userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
                     userCmd.ExecuteNonQuery();
                 }
+            });
 
-                transaction.Commit();
-                return userId;
-            }
-            catch
-            {
-                try
-                {
-                    transaction.Rollback();
-                }
-                catch
-                {
-                    // Ignore rollback failure so the original SQL exception surfaces.
-                }
-
-                throw;
-            }
+            return userId;
         }
     }
 }

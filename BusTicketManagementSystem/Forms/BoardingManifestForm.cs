@@ -83,7 +83,7 @@ namespace BusTicketingSystem.Forms
             {
                 DashboardHelper.LoadTrips(_currentUser, txtSearch.Text, dgvTrips);
                 DashboardHelper.HideColumnIfPresent(dgvTrips, "Arrival");
-                SetColumnWeights(dgvTrips,
+                DashboardHelper.SetColumnWeights(dgvTrips,
                     ("Trip ID", 48f),
                     ("Origin", 90f),
                     ("Destination", 100f),
@@ -93,27 +93,7 @@ namespace BusTicketingSystem.Forms
                     ("Fare", 78f),
                     ("Available Seats", 86f));
 
-                if (dgvTrips.Rows.Count > 0)
-                {
-                    DataGridViewRow targetRow = dgvTrips.Rows[0];
-                    foreach (DataGridViewRow row in dgvTrips.Rows)
-                    {
-                        object? tripIdValue = row.Cells["Trip ID"].Value;
-                        if (tripIdValue == null || tripIdValue == DBNull.Value)
-                        {
-                            continue;
-                        }
-
-                        if (Convert.ToInt32(tripIdValue) == previousTripId)
-                        {
-                            targetRow = row;
-                            break;
-                        }
-                    }
-
-                    targetRow.Selected = true;
-                    dgvTrips.CurrentCell = targetRow.Cells[0];
-                }
+                DashboardHelper.SelectTripRow(dgvTrips, previousTripId);
             }
             catch (Exception ex)
             {
@@ -205,7 +185,7 @@ namespace BusTicketingSystem.Forms
                 DashboardHelper.HideColumnIfPresent(dgvManifest, "Status");
                 DashboardHelper.HideColumnIfPresent(dgvManifest, "Booked At");
                 DashboardHelper.HideColumnIfPresent(dgvManifest, "Boarded By");
-                SetColumnWeights(dgvManifest,
+                DashboardHelper.SetColumnWeights(dgvManifest,
                     ("Ticket ID", 95f),
                     ("Passenger", 160f),
                     ("Phone", 160f),
@@ -236,18 +216,6 @@ namespace BusTicketingSystem.Forms
                     "Manifest Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
-            }
-        }
-
-        private static void SetColumnWeights(DataGridView grid, params (string ColumnName, float Weight)[] weights)
-        {
-            foreach ((string columnName, float weight) in weights)
-            {
-                DataGridViewColumn? column = grid.Columns[columnName];
-                if (column != null)
-                {
-                    column.FillWeight = weight;
-                }
             }
         }
 

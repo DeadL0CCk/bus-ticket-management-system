@@ -298,11 +298,7 @@ namespace BusTicketingSystem.Forms
                 WHERE ticket_id = @ticketId";
 
             var db = new DbConnection();
-            using SqlConnection conn = db.GetConnection();
-            conn.Open();
-
-            using SqlTransaction transaction = conn.BeginTransaction();
-            try
+            db.ExecuteInTransaction((conn, transaction) =>
             {
                 using (var verifyCmd = new SqlCommand(verifySql, conn, transaction))
                 {
@@ -334,33 +330,14 @@ namespace BusTicketingSystem.Forms
                     }
                 }
 
-                using (var cancelCmd = new SqlCommand(cancelTicketSql, conn, transaction))
-                {
-                    cancelCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
-                    cancelCmd.ExecuteNonQuery();
-                }
+                using var cancelCmd = new SqlCommand(cancelTicketSql, conn, transaction);
+                cancelCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
+                cancelCmd.ExecuteNonQuery();
 
-                using (var refundCmd = new SqlCommand(refundPaymentSql, conn, transaction))
-                {
-                    refundCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
-                    refundCmd.ExecuteNonQuery();
-                }
-
-                transaction.Commit();
-            }
-            catch
-            {
-                try
-                {
-                    transaction.Rollback();
-                }
-                catch
-                {
-                    // Preserve original error.
-                }
-
-                throw;
-            }
+                using var refundCmd = new SqlCommand(refundPaymentSql, conn, transaction);
+                refundCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
+                refundCmd.ExecuteNonQuery();
+            });
         }
     }
 }
