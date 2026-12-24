@@ -53,15 +53,15 @@ namespace BusTicketingSystem.Forms
             btnSeatA1 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatA2 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatA3 = new BusTicketingSystem.Controls.SeatButton();
+            btnSeatA4 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatB1 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatB2 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatB3 = new BusTicketingSystem.Controls.SeatButton();
+            btnSeatB4 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatC1 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatC2 = new BusTicketingSystem.Controls.SeatButton();
             btnSeatC3 = new BusTicketingSystem.Controls.SeatButton();
-            btnSeatD1 = new BusTicketingSystem.Controls.SeatButton();
-            btnSeatD2 = new BusTicketingSystem.Controls.SeatButton();
-            btnSeatD3 = new BusTicketingSystem.Controls.SeatButton();
+            btnSeatC4 = new BusTicketingSystem.Controls.SeatButton();
             lblSelectedTrip = new Label();
             lblSeatMapHeader = new Label();
             pnlTrips = new Panel();
@@ -363,18 +363,18 @@ namespace BusTicketingSystem.Forms
             pnlSeatMap.Controls.Add(btnSeatA1);
             pnlSeatMap.Controls.Add(btnSeatA2);
             pnlSeatMap.Controls.Add(btnSeatA3);
+            pnlSeatMap.Controls.Add(btnSeatA4);
             pnlSeatMap.Controls.Add(btnSeatB1);
             pnlSeatMap.Controls.Add(btnSeatB2);
             pnlSeatMap.Controls.Add(btnSeatB3);
+            pnlSeatMap.Controls.Add(btnSeatB4);
             pnlSeatMap.Controls.Add(btnSeatC1);
             pnlSeatMap.Controls.Add(btnSeatC2);
             pnlSeatMap.Controls.Add(btnSeatC3);
-            pnlSeatMap.Controls.Add(btnSeatD1);
-            pnlSeatMap.Controls.Add(btnSeatD2);
-            pnlSeatMap.Controls.Add(btnSeatD3);
+            pnlSeatMap.Controls.Add(btnSeatC4);
             pnlSeatMap.Location = new Point(18, 98);
             pnlSeatMap.Name = "pnlSeatMap";
-            pnlSeatMap.Size = new Size(363, 294);
+            pnlSeatMap.Size = new Size(363, 236);
             pnlSeatMap.TabIndex = 3;
             pnlSeatMap.SeatClicked += pnlSeatMap_SeatClicked;
             // 
@@ -383,7 +383,7 @@ namespace BusTicketingSystem.Forms
             btnSeatA1.BackColor = Color.Transparent;
             btnSeatA1.FlatStyle = FlatStyle.Flat;
             btnSeatA1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatA1.Location = new Point(93, 40);
+            btnSeatA1.Location = new Point(67, 40);
             btnSeatA1.Name = "btnSeatA1";
             btnSeatA1.Size = new Size(46, 54);
             btnSeatA1.TabIndex = 0;
@@ -397,7 +397,7 @@ namespace BusTicketingSystem.Forms
             btnSeatA2.BackColor = Color.Transparent;
             btnSeatA2.FlatStyle = FlatStyle.Flat;
             btnSeatA2.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatA2.Location = new Point(167, 40);
+            btnSeatA2.Location = new Point(121, 40);
             btnSeatA2.Name = "btnSeatA2";
             btnSeatA2.Size = new Size(46, 54);
             btnSeatA2.TabIndex = 1;
@@ -411,7 +411,7 @@ namespace BusTicketingSystem.Forms
             btnSeatA3.BackColor = Color.Transparent;
             btnSeatA3.FlatStyle = FlatStyle.Flat;
             btnSeatA3.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatA3.Location = new Point(221, 40);
+            btnSeatA3.Location = new Point(195, 40);
             btnSeatA3.Name = "btnSeatA3";
             btnSeatA3.Size = new Size(46, 54);
             btnSeatA3.TabIndex = 2;
@@ -425,10 +425,10 @@ namespace BusTicketingSystem.Forms
             btnSeatB1.BackColor = Color.Transparent;
             btnSeatB1.FlatStyle = FlatStyle.Flat;
             btnSeatB1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatB1.Location = new Point(93, 102);
+            btnSeatB1.Location = new Point(67, 102);
             btnSeatB1.Name = "btnSeatB1";
             btnSeatB1.Size = new Size(46, 54);
-            btnSeatB1.TabIndex = 3;
+            btnSeatB1.TabIndex = 4;
             btnSeatB1.TabStop = false;
             btnSeatB1.Text = "B1";
             btnSeatB1.UseVisualStyleBackColor = false;
@@ -439,11 +439,11 @@ namespace BusTicketingSystem.Forms
             btnSeatB2.BackColor = Color.Transparent;
             btnSeatB2.FlatStyle = FlatStyle.Flat;
             btnSeatB2.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatB2.Location = new Point(167, 102);
+            btnSeatB2.Location = new Point(121, 102);
             btnSeatB2.Name = "btnSeatB2";
             btnSeatB2.SeatState = BusTicketingSystem.Controls.SeatState.Selected;
             btnSeatB2.Size = new Size(46, 54);
-            btnSeatB2.TabIndex = 4;
+            btnSeatB2.TabIndex = 5;
             btnSeatB2.TabStop = false;
             btnSeatB2.Text = "B2";
             btnSeatB2.UseVisualStyleBackColor = false;
@@ -455,11 +455,11 @@ namespace BusTicketingSystem.Forms
             btnSeatB3.Enabled = false;
             btnSeatB3.FlatStyle = FlatStyle.Flat;
             btnSeatB3.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatB3.Location = new Point(221, 102);
+            btnSeatB3.Location = new Point(195, 102);
             btnSeatB3.Name = "btnSeatB3";
             btnSeatB3.SeatState = BusTicketingSystem.Controls.SeatState.Taken;
             btnSeatB3.Size = new Size(46, 54);
-            btnSeatB3.TabIndex = 5;
+            btnSeatB3.TabIndex = 6;
             btnSeatB3.TabStop = false;
             btnSeatB3.Text = "B3";
             btnSeatB3.UseVisualStyleBackColor = false;
@@ -470,10 +470,10 @@ namespace BusTicketingSystem.Forms
             btnSeatC1.BackColor = Color.Transparent;
             btnSeatC1.FlatStyle = FlatStyle.Flat;
             btnSeatC1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatC1.Location = new Point(93, 164);
+            btnSeatC1.Location = new Point(67, 164);
             btnSeatC1.Name = "btnSeatC1";
             btnSeatC1.Size = new Size(46, 54);
-            btnSeatC1.TabIndex = 6;
+            btnSeatC1.TabIndex = 8;
             btnSeatC1.TabStop = false;
             btnSeatC1.Text = "C1";
             btnSeatC1.UseVisualStyleBackColor = false;
@@ -484,10 +484,10 @@ namespace BusTicketingSystem.Forms
             btnSeatC2.BackColor = Color.Transparent;
             btnSeatC2.FlatStyle = FlatStyle.Flat;
             btnSeatC2.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatC2.Location = new Point(167, 164);
+            btnSeatC2.Location = new Point(121, 164);
             btnSeatC2.Name = "btnSeatC2";
             btnSeatC2.Size = new Size(46, 54);
-            btnSeatC2.TabIndex = 7;
+            btnSeatC2.TabIndex = 9;
             btnSeatC2.TabStop = false;
             btnSeatC2.Text = "C2";
             btnSeatC2.UseVisualStyleBackColor = false;
@@ -498,58 +498,56 @@ namespace BusTicketingSystem.Forms
             btnSeatC3.BackColor = Color.Transparent;
             btnSeatC3.FlatStyle = FlatStyle.Flat;
             btnSeatC3.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatC3.Location = new Point(221, 164);
+            btnSeatC3.Location = new Point(195, 164);
             btnSeatC3.Name = "btnSeatC3";
             btnSeatC3.Size = new Size(46, 54);
-            btnSeatC3.TabIndex = 8;
+            btnSeatC3.TabIndex = 10;
             btnSeatC3.TabStop = false;
             btnSeatC3.Text = "C3";
             btnSeatC3.UseVisualStyleBackColor = false;
             btnSeatC3.Click += SeatButton_Click;
             // 
-            // btnSeatD1
+            // btnSeatA4
             // 
-            btnSeatD1.BackColor = Color.Transparent;
-            btnSeatD1.Enabled = false;
-            btnSeatD1.FlatStyle = FlatStyle.Flat;
-            btnSeatD1.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatD1.Location = new Point(93, 226);
-            btnSeatD1.Name = "btnSeatD1";
-            btnSeatD1.SeatState = BusTicketingSystem.Controls.SeatState.Taken;
-            btnSeatD1.Size = new Size(46, 54);
-            btnSeatD1.TabIndex = 9;
-            btnSeatD1.TabStop = false;
-            btnSeatD1.Text = "D1";
-            btnSeatD1.UseVisualStyleBackColor = false;
-            btnSeatD1.Click += SeatButton_Click;
+            btnSeatA4.BackColor = Color.Transparent;
+            btnSeatA4.FlatStyle = FlatStyle.Flat;
+            btnSeatA4.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnSeatA4.Location = new Point(249, 40);
+            btnSeatA4.Name = "btnSeatA4";
+            btnSeatA4.Size = new Size(46, 54);
+            btnSeatA4.TabIndex = 3;
+            btnSeatA4.TabStop = false;
+            btnSeatA4.Text = "A4";
+            btnSeatA4.UseVisualStyleBackColor = false;
+            btnSeatA4.Click += SeatButton_Click;
             // 
-            // btnSeatD2
+            // btnSeatB4
             // 
-            btnSeatD2.BackColor = Color.Transparent;
-            btnSeatD2.FlatStyle = FlatStyle.Flat;
-            btnSeatD2.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatD2.Location = new Point(167, 226);
-            btnSeatD2.Name = "btnSeatD2";
-            btnSeatD2.Size = new Size(46, 54);
-            btnSeatD2.TabIndex = 10;
-            btnSeatD2.TabStop = false;
-            btnSeatD2.Text = "D2";
-            btnSeatD2.UseVisualStyleBackColor = false;
-            btnSeatD2.Click += SeatButton_Click;
+            btnSeatB4.BackColor = Color.Transparent;
+            btnSeatB4.FlatStyle = FlatStyle.Flat;
+            btnSeatB4.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnSeatB4.Location = new Point(249, 102);
+            btnSeatB4.Name = "btnSeatB4";
+            btnSeatB4.Size = new Size(46, 54);
+            btnSeatB4.TabIndex = 7;
+            btnSeatB4.TabStop = false;
+            btnSeatB4.Text = "B4";
+            btnSeatB4.UseVisualStyleBackColor = false;
+            btnSeatB4.Click += SeatButton_Click;
             // 
-            // btnSeatD3
+            // btnSeatC4
             // 
-            btnSeatD3.BackColor = Color.Transparent;
-            btnSeatD3.FlatStyle = FlatStyle.Flat;
-            btnSeatD3.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnSeatD3.Location = new Point(221, 226);
-            btnSeatD3.Name = "btnSeatD3";
-            btnSeatD3.Size = new Size(46, 54);
-            btnSeatD3.TabIndex = 11;
-            btnSeatD3.TabStop = false;
-            btnSeatD3.Text = "D3";
-            btnSeatD3.UseVisualStyleBackColor = false;
-            btnSeatD3.Click += SeatButton_Click;
+            btnSeatC4.BackColor = Color.Transparent;
+            btnSeatC4.FlatStyle = FlatStyle.Flat;
+            btnSeatC4.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnSeatC4.Location = new Point(249, 164);
+            btnSeatC4.Name = "btnSeatC4";
+            btnSeatC4.Size = new Size(46, 54);
+            btnSeatC4.TabIndex = 11;
+            btnSeatC4.TabStop = false;
+            btnSeatC4.Text = "C4";
+            btnSeatC4.UseVisualStyleBackColor = false;
+            btnSeatC4.Click += SeatButton_Click;
             // 
             // lblSelectedTrip
             // 
@@ -728,15 +726,15 @@ namespace BusTicketingSystem.Forms
         private BusTicketingSystem.Controls.SeatButton btnSeatA1;
         private BusTicketingSystem.Controls.SeatButton btnSeatA2;
         private BusTicketingSystem.Controls.SeatButton btnSeatA3;
+        private BusTicketingSystem.Controls.SeatButton btnSeatA4;
         private BusTicketingSystem.Controls.SeatButton btnSeatB1;
         private BusTicketingSystem.Controls.SeatButton btnSeatB2;
         private BusTicketingSystem.Controls.SeatButton btnSeatB3;
+        private BusTicketingSystem.Controls.SeatButton btnSeatB4;
         private BusTicketingSystem.Controls.SeatButton btnSeatC1;
         private BusTicketingSystem.Controls.SeatButton btnSeatC2;
         private BusTicketingSystem.Controls.SeatButton btnSeatC3;
-        private BusTicketingSystem.Controls.SeatButton btnSeatD1;
-        private BusTicketingSystem.Controls.SeatButton btnSeatD2;
-        private BusTicketingSystem.Controls.SeatButton btnSeatD3;
+        private BusTicketingSystem.Controls.SeatButton btnSeatC4;
         private System.Windows.Forms.Label lblTicketCount;
         private System.Windows.Forms.Label lblSelectedSeats;
         private System.Windows.Forms.Label lblComputedFare;

@@ -184,11 +184,23 @@ namespace BusTicketingSystem.Forms
             return true;
         }
 
-        // Every coach uses 3 seats per row: A1, A2, A3, B1, B2, B3, ...
-        private const int SeatsPerRow = 3;
+        // AC buses use 3 seats per row (1+2); Non-AC buses use 4 seats per row (2+2).
+        private int GetSeatsPerRow()
+        {
+            if (cmbBusType.SelectedItem is DataRowView row)
+            {
+                string typeName = Convert.ToString(row["type_name"]) ?? string.Empty;
+                if (string.Equals(typeName.Trim(), "AC", StringComparison.OrdinalIgnoreCase))
+                {
+                    return 3;
+                }
+            }
+
+            return 4;
+        }
 
         /// <summary>
-        /// Builds row-first seat names: A1, A2, A3, B1, B2, B3, ...
+        /// Builds row-first seat names such as A1, A2, A3, B1, B2, B3, ... using the given seats per row.
         /// </summary>
         private static IReadOnlyList<string> GenerateSeatLabels(int totalSeats, int seatsPerRow)
         {
@@ -225,6 +237,7 @@ namespace BusTicketingSystem.Forms
                     VALUES (@busId, @seatNo)";
 
                 var db = new DbConnection();
+                int seatsPerRow = GetSeatsPerRow();
                 db.ExecuteInTransaction((conn, transaction) =>
                 {
                     int newBusId;
@@ -236,7 +249,7 @@ namespace BusTicketingSystem.Forms
                         newBusId = Convert.ToInt32(busCmd.ExecuteScalar());
                     }
 
-                    IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, SeatsPerRow);
+                    IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, seatsPerRow);
                     using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
                     seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = newBusId;
                     SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
@@ -313,6 +326,7 @@ namespace BusTicketingSystem.Forms
             try
             {
                 var db = new DbConnection();
+                int seatsPerRow = GetSeatsPerRow();
                 db.ExecuteInTransaction((conn, transaction) =>
                 {
                     const string updateBusSql = @"
@@ -329,7 +343,7 @@ namespace BusTicketingSystem.Forms
 
                     if (totalSeats > currentTotalSeats)
                     {
-                        IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, SeatsPerRow);
+                        IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, seatsPerRow);
                         const string insertSeatSql = @"
                             INSERT INTO SEAT (bus_id, seat_no)
                             VALUES (@busId, @seatNo)";

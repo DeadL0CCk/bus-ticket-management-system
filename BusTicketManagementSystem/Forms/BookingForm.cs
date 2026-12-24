@@ -47,11 +47,6 @@ namespace BusTicketingSystem.Forms
                 btnBookPrint.Text = "Book && Print";
             }
 
-            foreach (SeatButton seatButton in GetDesignerSeatButtons())
-            {
-                pnlSeatMap.BindSeatToolTip(seatButton);
-            }
-
             UpdateSelectionSummary();
         }
 
@@ -211,9 +206,8 @@ namespace BusTicketingSystem.Forms
         }
 
         /// <summary>
-        /// Maps fetched seats onto the Designer-placed SeatButtons in their 1+2 Designer
-        /// positions when the bus has 12 or fewer seats, or falls back to dynamic 1+2
-        /// rendering when a bus has more than 12 seats.
+        /// Renders fetched seats in a 1+2 layout for AC buses and a 2+2 layout for
+        /// Non-AC buses.
         /// </summary>
         private void RenderSeatMap(int busId, DataTable seatTable)
         {
@@ -227,48 +221,24 @@ namespace BusTicketingSystem.Forms
                     Convert.ToInt32(seatRow["is_booked"]) == 1));
             }
 
-            SeatButton[] designerButtons = GetDesignerSeatButtons();
-
-            if (seats.Count <= designerButtons.Length)
-            {
-                pnlSeatMap.ClearSeats();
-                pnlSeatMap.DriverBarModeText = "1+2";
-
-                for (int i = 0; i < designerButtons.Length; i++)
-                {
-                    SeatButton btn = designerButtons[i];
-                    if (i < seats.Count)
-                    {
-                        Seat seat = seats[i];
-                        btn.Text = seat.SeatNo;
-                        btn.Tag = seat;
-                        btn.SeatState = seat.IsBooked ? SeatState.Taken : SeatState.Available;
-                        btn.Enabled = !seat.IsBooked;
-                        btn.Visible = true;
-                        pnlSeatMap.UpdateSeatToolTip(btn);
-                    }
-                    else
-                    {
-                        btn.Tag = null;
-                        btn.Visible = false;
-                    }
-                }
-
-                return;
-            }
+            bool useThreeColumns = _selectedBus is ACBus;
 
             HideDesignerSeatButtons();
-            pnlSeatMap.RenderSeats(seats, true);
+            pnlSeatMap.Height = useThreeColumns ? 294 : 236;
+            pnlSeatMap.RenderSeats(
+                seats,
+                useThreeColumns ? 3 : 4,
+                useThreeColumns ? 1 : 2,
+                useThreeColumns ? "1+2" : "2+2");
         }
 
         private SeatButton[] GetDesignerSeatButtons()
         {
             return new[]
             {
-                btnSeatA1, btnSeatA2, btnSeatA3,
-                btnSeatB1, btnSeatB2, btnSeatB3,
-                btnSeatC1, btnSeatC2, btnSeatC3,
-                btnSeatD1, btnSeatD2, btnSeatD3
+                btnSeatA1, btnSeatA2, btnSeatA3, btnSeatA4,
+                btnSeatB1, btnSeatB2, btnSeatB3, btnSeatB4,
+                btnSeatC1, btnSeatC2, btnSeatC3, btnSeatC4
             };
         }
 

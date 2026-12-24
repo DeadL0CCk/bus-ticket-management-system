@@ -29,7 +29,7 @@ namespace BusTicketingSystem.Controls
             Height = 30;
         }
 
-        /// <summary>Layout mode shown after the title, for example "1+2".</summary>
+        /// <summary>Layout mode shown after the title, for example "2+2".</summary>
         [System.ComponentModel.DefaultValue("")]
         [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Visible)]
         public string ModeText

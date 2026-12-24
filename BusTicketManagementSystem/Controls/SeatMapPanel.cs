@@ -24,6 +24,8 @@ namespace BusTicketingSystem.Controls
         private readonly DriverBarPanel _driverBar;
         private readonly ToolTip _toolTip = new();
         private readonly List<(SeatButton Button, int Row, int Column)> _dynamicSeats = new();
+        private int _columnsPerRow = 4;
+        private int _aisleAfterIndex = 2;
 
         public SeatMapPanel()
         {
@@ -94,17 +96,31 @@ namespace BusTicketingSystem.Controls
         }
 
         /// <summary>
-        /// Dynamically renders seats in a 1+2 (3 seats/row: left 1 + aisle + right 2)
-        /// bus-aisle layout below the Front / Driver header bar.
+        /// Dynamically renders seats in the requested bus-aisle layout below the
+        /// Front / Driver header bar.
         /// </summary>
-        public void RenderSeats(IEnumerable<Seat> seats, bool useOnePlusTwoLayout = true)
+        public void RenderSeats(
+            IEnumerable<Seat> seats,
+            int columnsPerRow,
+            int aisleAfterIndex,
+            string modeText)
         {
             ArgumentNullException.ThrowIfNull(seats);
+            if (columnsPerRow < 2)
+            {
+                throw new ArgumentOutOfRangeException(nameof(columnsPerRow));
+            }
+
+            if (aisleAfterIndex < 1 || aisleAfterIndex >= columnsPerRow)
+            {
+                throw new ArgumentOutOfRangeException(nameof(aisleAfterIndex));
+            }
 
             ClearSeats();
-            _driverBar.ModeText = "1+2";
+            _columnsPerRow = columnsPerRow;
+            _aisleAfterIndex = aisleAfterIndex;
+            _driverBar.ModeText = modeText;
 
-            const int columnsPerRow = 3;
             var seatList = new List<Seat>(seats);
 
             SuspendLayout();
@@ -112,8 +128,8 @@ namespace BusTicketingSystem.Controls
             {
                 for (int i = 0; i < seatList.Count; i++)
                 {
-                    int row = i / columnsPerRow;
-                    int col = i % columnsPerRow;
+                    int row = i / _columnsPerRow;
+                    int col = i % _columnsPerRow;
 
                     Seat seat = seatList[i];
                     var seatButton = new SeatButton
@@ -150,10 +166,8 @@ namespace BusTicketingSystem.Controls
                 return;
             }
 
-            const int aisleAfterIndex = 1;
-            const int columnsPerRow = 3;
-            const int blockWidth = (columnsPerRow * SeatWidth)
-                + ((columnsPerRow - 2) * SeatGap)
+            int blockWidth = (_columnsPerRow * SeatWidth)
+                + ((_columnsPerRow - 2) * SeatGap)
                 + AisleGap;
 
             int startX = Math.Max(12, (ClientSize.Width - blockWidth) / 2);
@@ -163,7 +177,7 @@ namespace BusTicketingSystem.Controls
                 int x = startX + (col * SeatWidth);
                 if (col > 0)
                 {
-                    x += col >= aisleAfterIndex
+                    x += col >= _aisleAfterIndex
                         ? AisleGap + ((col - 1) * SeatGap)
                         : col * SeatGap;
                 }
