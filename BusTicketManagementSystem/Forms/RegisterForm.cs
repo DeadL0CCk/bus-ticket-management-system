@@ -47,7 +47,7 @@ namespace BusTicketingSystem.Forms
             catch (SqlException ex) when (ex.Number == 208)
             {
                 MessageBox.Show(
-                    "The Passenger User ID sequence is missing from the database.\nRun passenger_id_sequence.sql once, then try again.",
+                    "The Passenger User ID sequence is missing from the database.\nRun script.sql to create the database, then try again.",
                     "Database Setup Required",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -131,6 +131,8 @@ namespace BusTicketingSystem.Forms
         /// </summary>
         private static int RegisterPassenger(string fullName, string phone, string? email, string password)
         {
+            string passwordHash = PasswordHasher.Hash(password);
+
             const string nextIdSql = "SELECT NEXT VALUE FOR dbo.PassengerUserIdSeq";
 
             const string insertLoginSql = @"
@@ -158,7 +160,7 @@ namespace BusTicketingSystem.Forms
                 using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
                 {
                     loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
+                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
                     loginCmd.ExecuteNonQuery();
                 }
 

@@ -197,6 +197,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
+                string passwordHash = PasswordHasher.Hash(password);
+
                 const string insertLoginSql = @"
                     INSERT INTO LOGINS (user_id, password_hash, role)
                     VALUES (@userId, @passwordHash, 'CounterStaff')";
@@ -215,7 +217,7 @@ namespace BusTicketingSystem.Forms
                     using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
                     {
                         loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
+                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
                         loginCmd.ExecuteNonQuery();
                     }
 
@@ -265,6 +267,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
+                string? passwordHash = string.IsNullOrWhiteSpace(password) ? null : PasswordHasher.Hash(password);
+
                 var db = new DbConnection();
                 using SqlConnection conn = db.GetConnection();
                 conn.Open();
@@ -286,7 +290,7 @@ namespace BusTicketingSystem.Forms
                         userCmd.ExecuteNonQuery();
                     }
 
-                    if (!string.IsNullOrWhiteSpace(password))
+                    if (passwordHash is not null)
                     {
                         const string updateLoginSql = @"
                             UPDATE LOGINS
@@ -294,7 +298,7 @@ namespace BusTicketingSystem.Forms
                             WHERE user_id = @userId AND role = 'CounterStaff'";
 
                         using var loginCmd = new SqlCommand(updateLoginSql, conn, transaction);
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
+                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
                         loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
                         loginCmd.ExecuteNonQuery();
                     }
@@ -393,9 +397,5 @@ namespace BusTicketingSystem.Forms
             }
         }
 
-        private void lblPasswordHint_Click(object sender, EventArgs e)
-        {
-
-        }
     }
 }

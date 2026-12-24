@@ -17,11 +17,6 @@ namespace BusTicketingSystem.Entities
         /// </summary>
         public static User? Authenticate(int userId, string password)
         {
-            if (string.IsNullOrEmpty(password))
-            {
-                return null;
-            }
-
             const string query = @"
                 SELECT l.user_id, l.password_hash, l.role, u.full_name, u.phone, u.email
                 FROM LOGINS l
@@ -58,24 +53,13 @@ namespace BusTicketingSystem.Entities
 
         private static User CreateUserForRole(string role, int userId, string fullName, string phone, string? email)
         {
-            if (string.Equals(role, "Admin", StringComparison.OrdinalIgnoreCase))
+            return role.ToUpperInvariant() switch
             {
-                return new Admin(userId, fullName, phone, email);
-            }
-
-            if (string.Equals(role, "CounterStaff", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(role, "Counter Staff", StringComparison.OrdinalIgnoreCase) ||
-                string.Equals(role, "Counter_Staff", StringComparison.OrdinalIgnoreCase))
-            {
-                return new CounterStaff(userId, fullName, phone, email);
-            }
-
-            if (string.Equals(role, "Passenger", StringComparison.OrdinalIgnoreCase))
-            {
-                return new Passenger(userId, fullName, phone, email);
-            }
-
-            throw new InvalidOperationException($"Unsupported user role '{role}'.");
+                "ADMIN" => new Admin(userId, fullName, phone, email),
+                "COUNTERSTAFF" => new CounterStaff(userId, fullName, phone, email),
+                "PASSENGER" => new Passenger(userId, fullName, phone, email),
+                _ => throw new InvalidOperationException($"Unsupported user role '{role}'.")
+            };
         }
     }
 }

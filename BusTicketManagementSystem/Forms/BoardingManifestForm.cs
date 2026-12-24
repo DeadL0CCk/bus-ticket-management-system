@@ -232,7 +232,7 @@ namespace BusTicketingSystem.Forms
             catch (Exception ex)
             {
                 MessageBox.Show(
-                    $"Failed to load passenger manifest:\n\n{ex.Message}\n\nIf the TICKET table has no boarding columns yet, run boarding_checkin.sql once.",
+                    $"Failed to load passenger manifest:\n\n{ex.Message}\n\nIf the TICKET table has no boarding columns yet, run script.sql to set up the database.",
                     "Manifest Error",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);

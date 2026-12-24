@@ -215,7 +215,6 @@ namespace BusTicketingSystem.Forms
             lblPasswordHint.Text = "Leave blank on Update to keep \r\nexisting password.";
             lblPasswordHint.TextAlign = ContentAlignment.MiddleCenter;
             lblPasswordHint.VisualStylesMode = VisualStylesMode.Latest;
-            lblPasswordHint.Click += lblPasswordHint_Click;
             // 
             // txtPassword
             // 
