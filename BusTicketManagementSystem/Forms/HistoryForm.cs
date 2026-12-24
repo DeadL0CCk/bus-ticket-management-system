@@ -64,7 +64,8 @@ namespace BusTicketingSystem.Forms
                         tk.status AS [Status],
                         ISNULL(p.method, 'N/A') AS [Payment Method],
                         ISNULL(p.status, 'N/A') AS [Payment Status],
-                        tk.booked_at AS [Booked At]
+                        tk.booked_at AS [Booked At],
+                        tk.boarded_at AS [Boarded At]
                     FROM TICKET tk
                     INNER JOIN USERS u ON tk.passenger_id = u.user_id
                     INNER JOIN TRIP t ON tk.trip_id = t.trip_id
@@ -97,9 +98,14 @@ namespace BusTicketingSystem.Forms
 
                 dgvHistory.DataSource = dt;
                 DashboardHelper.StyleGrid(dgvHistory);
-                DashboardHelper.FormatColumnIfPresent(dgvHistory, "Departure", "dd MMM yyyy, hh:mm tt");
-                DashboardHelper.FormatColumnIfPresent(dgvHistory, "Booked At", "dd MMM yyyy, hh:mm tt");
+                DashboardHelper.FormatColumnIfPresent(dgvHistory, "Departure", "dd MMM HH:mm");
+                DashboardHelper.FormatColumnIfPresent(dgvHistory, "Booked At", "dd MMM HH:mm");
                 DashboardHelper.FormatColumnIfPresent(dgvHistory, "Fare", "N2");
+                DashboardHelper.HideColumnIfPresent(dgvHistory, "Boarded At");
+                DashboardHelper.StyleCompactGrid(dgvHistory);
+                dgvHistory.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.AllCells;
+                dgvHistory.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+                dgvHistory.ColumnHeadersHeight = 36;
 
                 lblResultCount.Text = dt.Rows.Count == 0
                     ? "No ticket records found."
@@ -133,6 +139,17 @@ namespace BusTicketingSystem.Forms
                 MessageBox.Show(
                     $"Ticket #{ticketId} cannot be cancelled because its status is '{status}'.",
                     "Cancellation Not Allowed",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            object? boardedAtValue = row.Cells["Boarded At"].Value;
+            if (boardedAtValue != null && boardedAtValue != DBNull.Value)
+            {
+                MessageBox.Show(
+                    $"Ticket #{ticketId} has already been boarded and cannot be cancelled.",
+                    "Boarding Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
                 return;
@@ -264,7 +281,7 @@ namespace BusTicketingSystem.Forms
         private void CancelAndRefundTicket(int ticketId)
         {
             const string verifySql = @"
-                SELECT tk.status, t.departure_time
+                SELECT tk.status, t.departure_time, tk.boarded_at
                 FROM TICKET tk
                 INNER JOIN TRIP t ON tk.trip_id = t.trip_id
                 WHERE tk.ticket_id = @ticketId
@@ -304,6 +321,11 @@ namespace BusTicketingSystem.Forms
                     if (!string.Equals(dbStatus, "Booked", StringComparison.OrdinalIgnoreCase))
                     {
                         throw new InvalidOperationException($"Ticket #{ticketId} is already '{dbStatus}'.");
+                    }
+
+                    if (reader["boarded_at"] != DBNull.Value)
+                    {
+                        throw new InvalidOperationException("Cannot cancel a ticket after the passenger has boarded.");
                     }
 
                     if (dbDeparture <= DateTime.Now)

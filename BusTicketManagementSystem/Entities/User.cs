@@ -18,6 +18,11 @@ namespace BusTicketingSystem.Entities
         public string? Email { get; }
         public abstract string Role { get; }
 
+        /// <summary>
+        /// Indicates whether this user is allowed to check in passengers for boarding.
+        /// </summary>
+        public virtual bool CanBoardPassengers => false;
+
         protected User(int userId, string fullName, string phone, string? email)
         {
             UserId = userId;
@@ -104,6 +109,7 @@ namespace BusTicketingSystem.Entities
     public sealed class CounterStaff : User
     {
         public override string Role => "CounterStaff";
+        public override bool CanBoardPassengers => true;
 
         public CounterStaff(int userId, string fullName, string phone, string? email)
             : base(userId, fullName, phone, email)

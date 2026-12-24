@@ -50,9 +50,10 @@ namespace BusTicketingSystem.Forms
             pnlHeader.Controls.Add(lblSubtitle);
             pnlHeader.Controls.Add(lblTitle);
             pnlHeader.Controls.Add(lblBrand);
-            pnlHeader.Location = new Point(4, 20);
+            pnlHeader.Dock = DockStyle.Top;
+            pnlHeader.Location = new Point(0, 0);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(460, 115);
+            pnlHeader.Size = new Size(1140, 115);
             pnlHeader.TabIndex = 0;
             // 
             // lblSubtitle
@@ -71,7 +72,7 @@ namespace BusTicketingSystem.Forms
             lblTitle.AutoSize = true;
             lblTitle.Font = new Font("Segoe UI", 18F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(33, 40);
+            lblTitle.Location = new Point(33, 38);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(264, 48);
             lblTitle.TabIndex = 1;
@@ -82,7 +83,7 @@ namespace BusTicketingSystem.Forms
             lblBrand.AutoSize = true;
             lblBrand.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblBrand.ForeColor = Color.FromArgb(56, 189, 248);
-            lblBrand.Location = new Point(36, 20);
+            lblBrand.Location = new Point(36, 14);
             lblBrand.Name = "lblBrand";
             lblBrand.Size = new Size(220, 25);
             lblBrand.TabIndex = 0;
@@ -99,9 +100,9 @@ namespace BusTicketingSystem.Forms
             pnlCard.Controls.Add(txtUserId);
             pnlCard.Controls.Add(lblUserId);
             pnlCard.Controls.Add(lblCardHeader);
-            pnlCard.Location = new Point(37, 166);
+            pnlCard.Location = new Point(330, 249);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(388, 340);
+            pnlCard.Size = new Size(480, 372);
             pnlCard.TabIndex = 1;
             // 
             // lnkRegister
@@ -110,10 +111,10 @@ namespace BusTicketingSystem.Forms
             lnkRegister.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lnkRegister.LinkBehavior = LinkBehavior.HoverUnderline;
             lnkRegister.LinkColor = Color.FromArgb(37, 99, 235);
-            lnkRegister.Location = new Point(32, 276);
+            lnkRegister.Location = new Point(44, 314);
             lnkRegister.Name = "lnkRegister";
-            lnkRegister.Size = new Size(324, 24);
-            lnkRegister.TabIndex = 3;
+            lnkRegister.Size = new Size(392, 26);
+            lnkRegister.TabIndex = 5;
             lnkRegister.TabStop = true;
             lnkRegister.Text = "New Passenger? Sign Up";
             lnkRegister.TextAlign = ContentAlignment.MiddleCenter;
@@ -130,10 +131,10 @@ namespace BusTicketingSystem.Forms
             btnSignIn.FlatStyle = FlatStyle.Flat;
             btnSignIn.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnSignIn.ForeColor = Color.White;
-            btnSignIn.Location = new Point(32, 214);
+            btnSignIn.Location = new Point(44, 246);
             btnSignIn.Name = "btnSignIn";
-            btnSignIn.Size = new Size(324, 42);
-            btnSignIn.TabIndex = 2;
+            btnSignIn.Size = new Size(392, 46);
+            btnSignIn.TabIndex = 4;
             btnSignIn.Text = "Sign In";
             btnSignIn.UseVisualStyleBackColor = false;
             btnSignIn.Click += btnSignIn_Click;
@@ -144,11 +145,11 @@ namespace BusTicketingSystem.Forms
             txtPassword.BorderStyle = BorderStyle.FixedSingle;
             txtPassword.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPassword.ForeColor = Color.FromArgb(15, 23, 42);
-            txtPassword.Location = new Point(32, 162);
+            txtPassword.Location = new Point(44, 186);
             txtPassword.Name = "txtPassword";
             txtPassword.PlaceholderText = "Enter your password";
-            txtPassword.Size = new Size(324, 37);
-            txtPassword.TabIndex = 1;
+            txtPassword.Size = new Size(392, 40);
+            txtPassword.TabIndex = 3;
             txtPassword.UseSystemPasswordChar = true;
             // 
             // lblPassword
@@ -156,7 +157,7 @@ namespace BusTicketingSystem.Forms
             lblPassword.AutoSize = true;
             lblPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblPassword.ForeColor = Color.FromArgb(51, 65, 85);
-            lblPassword.Location = new Point(32, 138);
+            lblPassword.Location = new Point(44, 158);
             lblPassword.Name = "lblPassword";
             lblPassword.Size = new Size(97, 25);
             lblPassword.TabIndex = 2;
@@ -168,11 +169,11 @@ namespace BusTicketingSystem.Forms
             txtUserId.BorderStyle = BorderStyle.FixedSingle;
             txtUserId.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtUserId.ForeColor = Color.FromArgb(15, 23, 42);
-            txtUserId.Location = new Point(32, 92);
+            txtUserId.Location = new Point(44, 102);
             txtUserId.Name = "txtUserId";
             txtUserId.PlaceholderText = "Enter numeric User ID (e.g. 1001)";
-            txtUserId.Size = new Size(324, 37);
-            txtUserId.TabIndex = 0;
+            txtUserId.Size = new Size(392, 40);
+            txtUserId.TabIndex = 1;
             txtUserId.TextChanged += txtUserId_TextChanged;
             // 
             // lblUserId
@@ -180,10 +181,10 @@ namespace BusTicketingSystem.Forms
             lblUserId.AutoSize = true;
             lblUserId.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblUserId.ForeColor = Color.FromArgb(51, 65, 85);
-            lblUserId.Location = new Point(32, 68);
+            lblUserId.Location = new Point(44, 74);
             lblUserId.Name = "lblUserId";
             lblUserId.Size = new Size(77, 25);
-            lblUserId.TabIndex = 1;
+            lblUserId.TabIndex = 0;
             lblUserId.Text = "User ID";
             // 
             // lblCardHeader
@@ -191,7 +192,7 @@ namespace BusTicketingSystem.Forms
             lblCardHeader.AutoSize = true;
             lblCardHeader.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
             lblCardHeader.ForeColor = Color.FromArgb(15, 23, 42);
-            lblCardHeader.Location = new Point(32, 26);
+            lblCardHeader.Location = new Point(44, 28);
             lblCardHeader.Name = "lblCardHeader";
             lblCardHeader.Size = new Size(196, 32);
             lblCardHeader.TabIndex = 0;
@@ -203,15 +204,17 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(470, 674);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlCard);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "LoginForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Bus Ticketing System - Sign In";
+            Load += LoginForm_Load;
             pnlHeader.ResumeLayout(false);
             pnlHeader.PerformLayout();
             pnlCard.ResumeLayout(false);

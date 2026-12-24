@@ -61,7 +61,7 @@ namespace BusTicketingSystem.Forms
                 const string sql = @"
                     SELECT
                         route_id,
-                        origin + ' -> ' + destination + ' (Base BDT ' + CAST(CAST(base_fare AS DECIMAL(10,0)) AS VARCHAR(20)) + ')' AS display_name
+                        origin + ' -> ' + destination AS display_name
                     FROM ROUTE
                     ORDER BY origin ASC, destination ASC";
 
@@ -140,8 +140,13 @@ namespace BusTicketingSystem.Forms
                 DashboardHelper.StyleGrid(dgvTrips);
                 DashboardHelper.HideColumnIfPresent(dgvTrips, "route_id");
                 DashboardHelper.HideColumnIfPresent(dgvTrips, "bus_id");
-                DashboardHelper.FormatColumnIfPresent(dgvTrips, "Departure", "dd MMM yyyy, hh:mm tt");
-                DashboardHelper.FormatColumnIfPresent(dgvTrips, "Arrival", "dd MMM yyyy, hh:mm tt");
+                DashboardHelper.FormatColumnIfPresent(dgvTrips, "Departure", "dd MMM HH:mm");
+                DashboardHelper.FormatColumnIfPresent(dgvTrips, "Arrival", "dd MMM HH:mm");
+                DashboardHelper.StyleCompactGrid(dgvTrips);
+                DashboardHelper.SetColumnWeights(dgvTrips,
+                    ("Trip ID", 46f), ("Origin", 100f), ("Destination", 102f),
+                    ("Coach No", 110f), ("Bus Type", 68f),
+                    ("Departure", 106f), ("Arrival", 106f));
             }
             catch (Exception ex)
             {

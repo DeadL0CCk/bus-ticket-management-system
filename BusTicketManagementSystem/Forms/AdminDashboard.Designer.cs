@@ -119,7 +119,7 @@ namespace BusTicketingSystem.Forms
             pnlSidebar.Dock = DockStyle.Left;
             pnlSidebar.Location = new Point(0, 76);
             pnlSidebar.Name = "pnlSidebar";
-            pnlSidebar.Size = new Size(240, 564);
+            pnlSidebar.Size = new Size(280, 564);
             pnlSidebar.TabIndex = 1;
             // 
             // btnRevenueReports
@@ -134,7 +134,7 @@ namespace BusTicketingSystem.Forms
             btnRevenueReports.Location = new Point(16, 260);
             btnRevenueReports.Name = "btnRevenueReports";
             btnRevenueReports.Padding = new Padding(12, 0, 0, 0);
-            btnRevenueReports.Size = new Size(208, 42);
+            btnRevenueReports.Size = new Size(248, 42);
             btnRevenueReports.TabIndex = 5;
             btnRevenueReports.Text = "Revenue Reports";
             btnRevenueReports.TextAlign = ContentAlignment.MiddleLeft;
@@ -153,7 +153,7 @@ namespace BusTicketingSystem.Forms
             btnManageStaff.Location = new Point(16, 208);
             btnManageStaff.Name = "btnManageStaff";
             btnManageStaff.Padding = new Padding(12, 0, 0, 0);
-            btnManageStaff.Size = new Size(208, 42);
+            btnManageStaff.Size = new Size(248, 42);
             btnManageStaff.TabIndex = 4;
             btnManageStaff.Text = "Manage Staff";
             btnManageStaff.TextAlign = ContentAlignment.MiddleLeft;
@@ -172,7 +172,7 @@ namespace BusTicketingSystem.Forms
             btnManageTrips.Location = new Point(16, 156);
             btnManageTrips.Name = "btnManageTrips";
             btnManageTrips.Padding = new Padding(12, 0, 0, 0);
-            btnManageTrips.Size = new Size(208, 42);
+            btnManageTrips.Size = new Size(248, 42);
             btnManageTrips.TabIndex = 3;
             btnManageTrips.Text = "Manage Trip Schedules";
             btnManageTrips.TextAlign = ContentAlignment.MiddleLeft;
@@ -191,7 +191,7 @@ namespace BusTicketingSystem.Forms
             btnManageRoutes.Location = new Point(16, 104);
             btnManageRoutes.Name = "btnManageRoutes";
             btnManageRoutes.Padding = new Padding(12, 0, 0, 0);
-            btnManageRoutes.Size = new Size(208, 42);
+            btnManageRoutes.Size = new Size(248, 42);
             btnManageRoutes.TabIndex = 2;
             btnManageRoutes.Text = "Manage Routes";
             btnManageRoutes.TextAlign = ContentAlignment.MiddleLeft;
@@ -210,7 +210,7 @@ namespace BusTicketingSystem.Forms
             btnManageBuses.Location = new Point(16, 52);
             btnManageBuses.Name = "btnManageBuses";
             btnManageBuses.Padding = new Padding(12, 0, 0, 0);
-            btnManageBuses.Size = new Size(208, 42);
+            btnManageBuses.Size = new Size(248, 42);
             btnManageBuses.TabIndex = 1;
             btnManageBuses.Text = "Manage Buses";
             btnManageBuses.TextAlign = ContentAlignment.MiddleLeft;
@@ -237,7 +237,7 @@ namespace BusTicketingSystem.Forms
             pnlMain.Controls.Add(lblSearchHint);
             pnlMain.Controls.Add(lblSearchSection);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(240, 76);
+            pnlMain.Location = new Point(280, 76);
             pnlMain.Name = "pnlMain";
             pnlMain.Size = new Size(800, 564);
             pnlMain.TabIndex = 2;
@@ -361,12 +361,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1040, 640);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlSidebar);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(920, 560);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "AdminDashboard";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Admin Dashboard - Bus Ticketing System";

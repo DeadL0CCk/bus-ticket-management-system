@@ -67,6 +67,9 @@ namespace BusTicketingSystem.Entities
         public decimal Fare { get; }
         public string Status { get; }
         public DateTime BookedAt { get; }
+        public DateTime? BoardedAt { get; private set; }
+        public int? BoardedBy { get; private set; }
+        public bool IsBoarded => BoardedAt.HasValue;
 
         public Ticket(
             int ticketId,
@@ -76,7 +79,9 @@ namespace BusTicketingSystem.Entities
             int seatId,
             decimal fare,
             string status,
-            DateTime bookedAt)
+            DateTime bookedAt,
+            DateTime? boardedAt = null,
+            int? boardedBy = null)
         {
             TicketId = ticketId;
             PassengerId = passengerId;
@@ -86,6 +91,38 @@ namespace BusTicketingSystem.Entities
             Fare = fare;
             Status = status;
             BookedAt = bookedAt;
+            BoardedAt = boardedAt;
+            BoardedBy = boardedBy;
+        }
+
+        /// <summary>
+        /// Checks in the passenger for boarding. Only Counter Staff can board a ticket,
+        /// and only an active 'Booked' ticket that has not been boarded yet.
+        /// </summary>
+        public void Board(User staff)
+        {
+            if (staff == null)
+            {
+                throw new ArgumentNullException(nameof(staff));
+            }
+
+            if (!staff.CanBoardPassengers)
+            {
+                throw new InvalidOperationException("Only Counter Staff can check in a passenger.");
+            }
+
+            if (!string.Equals(Status, "Booked", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException($"Ticket #{TicketId} is '{Status}' and cannot be checked in.");
+            }
+
+            if (IsBoarded)
+            {
+                throw new InvalidOperationException($"Ticket #{TicketId} is already checked in.");
+            }
+
+            BoardedAt = DateTime.Now;
+            BoardedBy = staff.UserId;
         }
     }
 

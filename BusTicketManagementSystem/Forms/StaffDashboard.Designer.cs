@@ -33,6 +33,7 @@ namespace BusTicketingSystem.Forms
             lblUserInfo = new Label();
             lblTitle = new Label();
             pnlSidebar = new Panel();
+            btnBoarding = new Button();
             btnCancelRefund = new Button();
             btnManageTrips = new Button();
             btnBookTicket = new Button();
@@ -108,6 +109,7 @@ namespace BusTicketingSystem.Forms
             // pnlSidebar
             // 
             pnlSidebar.BackColor = Color.FromArgb(30, 41, 59);
+            pnlSidebar.Controls.Add(btnBoarding);
             pnlSidebar.Controls.Add(btnCancelRefund);
             pnlSidebar.Controls.Add(btnManageTrips);
             pnlSidebar.Controls.Add(btnBookTicket);
@@ -115,8 +117,27 @@ namespace BusTicketingSystem.Forms
             pnlSidebar.Dock = DockStyle.Left;
             pnlSidebar.Location = new Point(0, 76);
             pnlSidebar.Name = "pnlSidebar";
-            pnlSidebar.Size = new Size(240, 564);
+            pnlSidebar.Size = new Size(280, 564);
             pnlSidebar.TabIndex = 1;
+            // 
+            // btnBoarding
+            // 
+            btnBoarding.BackColor = Color.FromArgb(51, 65, 85);
+            btnBoarding.Cursor = Cursors.Hand;
+            btnBoarding.FlatAppearance.BorderSize = 0;
+            btnBoarding.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
+            btnBoarding.FlatStyle = FlatStyle.Flat;
+            btnBoarding.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnBoarding.ForeColor = Color.White;
+            btnBoarding.Location = new Point(16, 208);
+            btnBoarding.Name = "btnBoarding";
+            btnBoarding.Padding = new Padding(8, 0, 0, 0);
+            btnBoarding.Size = new Size(248, 42);
+            btnBoarding.TabIndex = 4;
+            btnBoarding.Text = "Boarding && Manifest";
+            btnBoarding.TextAlign = ContentAlignment.MiddleLeft;
+            btnBoarding.UseVisualStyleBackColor = false;
+            btnBoarding.Click += btnBoarding_Click;
             // 
             // btnCancelRefund
             // 
@@ -125,12 +146,12 @@ namespace BusTicketingSystem.Forms
             btnCancelRefund.FlatAppearance.BorderSize = 0;
             btnCancelRefund.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
             btnCancelRefund.FlatStyle = FlatStyle.Flat;
-            btnCancelRefund.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnCancelRefund.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnCancelRefund.ForeColor = Color.White;
             btnCancelRefund.Location = new Point(16, 156);
             btnCancelRefund.Name = "btnCancelRefund";
-            btnCancelRefund.Padding = new Padding(12, 0, 0, 0);
-            btnCancelRefund.Size = new Size(208, 42);
+            btnCancelRefund.Padding = new Padding(8, 0, 0, 0);
+            btnCancelRefund.Size = new Size(248, 42);
             btnCancelRefund.TabIndex = 3;
             btnCancelRefund.Text = "Cancel / Refund Ticket";
             btnCancelRefund.TextAlign = ContentAlignment.MiddleLeft;
@@ -144,12 +165,12 @@ namespace BusTicketingSystem.Forms
             btnManageTrips.FlatAppearance.BorderSize = 0;
             btnManageTrips.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
             btnManageTrips.FlatStyle = FlatStyle.Flat;
-            btnManageTrips.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnManageTrips.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnManageTrips.ForeColor = Color.White;
             btnManageTrips.Location = new Point(16, 104);
             btnManageTrips.Name = "btnManageTrips";
-            btnManageTrips.Padding = new Padding(12, 0, 0, 0);
-            btnManageTrips.Size = new Size(208, 42);
+            btnManageTrips.Padding = new Padding(8, 0, 0, 0);
+            btnManageTrips.Size = new Size(248, 42);
             btnManageTrips.TabIndex = 2;
             btnManageTrips.Text = "Manage Trip Schedules";
             btnManageTrips.TextAlign = ContentAlignment.MiddleLeft;
@@ -163,14 +184,14 @@ namespace BusTicketingSystem.Forms
             btnBookTicket.FlatAppearance.BorderSize = 0;
             btnBookTicket.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
             btnBookTicket.FlatStyle = FlatStyle.Flat;
-            btnBookTicket.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnBookTicket.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnBookTicket.ForeColor = Color.White;
             btnBookTicket.Location = new Point(16, 52);
             btnBookTicket.Name = "btnBookTicket";
-            btnBookTicket.Padding = new Padding(12, 0, 0, 0);
-            btnBookTicket.Size = new Size(208, 42);
+            btnBookTicket.Padding = new Padding(8, 0, 0, 0);
+            btnBookTicket.Size = new Size(248, 42);
             btnBookTicket.TabIndex = 1;
-            btnBookTicket.Text = "Book Seat & Issue Ticket";
+            btnBookTicket.Text = "Book Seat && Issue Ticket";
             btnBookTicket.TextAlign = ContentAlignment.MiddleLeft;
             btnBookTicket.UseVisualStyleBackColor = false;
             btnBookTicket.Click += btnBookTicket_Click;
@@ -195,9 +216,9 @@ namespace BusTicketingSystem.Forms
             pnlMain.Controls.Add(lblSearchHint);
             pnlMain.Controls.Add(lblSearchSection);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(240, 76);
+            pnlMain.Location = new Point(280, 76);
             pnlMain.Name = "pnlMain";
-            pnlMain.Size = new Size(800, 564);
+            pnlMain.Size = new Size(760, 564);
             pnlMain.TabIndex = 2;
             // 
             // dgvTrips
@@ -215,7 +236,7 @@ namespace BusTicketingSystem.Forms
             dgvTrips.RowHeadersVisible = false;
             dgvTrips.RowHeadersWidth = 62;
             dgvTrips.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvTrips.Size = new Size(752, 380);
+            dgvTrips.Size = new Size(712, 380);
             dgvTrips.TabIndex = 4;
             // 
             // lblResultCount
@@ -239,7 +260,7 @@ namespace BusTicketingSystem.Forms
             pnlSearchBar.Controls.Add(txtSearch);
             pnlSearchBar.Location = new Point(24, 74);
             pnlSearchBar.Name = "pnlSearchBar";
-            pnlSearchBar.Size = new Size(752, 54);
+            pnlSearchBar.Size = new Size(712, 54);
             pnlSearchBar.TabIndex = 2;
             // 
             // btnReset
@@ -252,7 +273,7 @@ namespace BusTicketingSystem.Forms
             btnReset.FlatStyle = FlatStyle.Flat;
             btnReset.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnReset.ForeColor = Color.FromArgb(30, 41, 59);
-            btnReset.Location = new Point(636, 11);
+            btnReset.Location = new Point(596, 11);
             btnReset.Name = "btnReset";
             btnReset.Size = new Size(100, 31);
             btnReset.TabIndex = 2;
@@ -270,7 +291,7 @@ namespace BusTicketingSystem.Forms
             btnSearch.FlatStyle = FlatStyle.Flat;
             btnSearch.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnSearch.ForeColor = Color.White;
-            btnSearch.Location = new Point(516, 11);
+            btnSearch.Location = new Point(476, 11);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(112, 31);
             btnSearch.TabIndex = 1;
@@ -288,7 +309,7 @@ namespace BusTicketingSystem.Forms
             txtSearch.Location = new Point(14, 13);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Type origin, destination, coach, bus type, or Trip ID...";
-            txtSearch.Size = new Size(490, 35);
+            txtSearch.Size = new Size(450, 35);
             txtSearch.TabIndex = 0;
             // 
             // lblSearchHint
@@ -319,12 +340,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1040, 640);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlSidebar);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(920, 560);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "StaffDashboard";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Counter Staff Dashboard - Bus Ticketing System";
@@ -352,6 +375,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.Button btnBookTicket;
         private System.Windows.Forms.Button btnManageTrips;
         private System.Windows.Forms.Button btnCancelRefund;
+        private System.Windows.Forms.Button btnBoarding;
         private System.Windows.Forms.Panel pnlMain;
         private System.Windows.Forms.Label lblSearchSection;
         private System.Windows.Forms.Label lblSearchHint;

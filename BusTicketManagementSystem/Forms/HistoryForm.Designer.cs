@@ -100,7 +100,7 @@ namespace BusTicketingSystem.Forms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(394, 42);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "Booking History & Refunds";
+            lblTitle.Text = "Booking History && Refunds";
             // 
             // pnlMain
             // 
@@ -259,7 +259,7 @@ namespace BusTicketingSystem.Forms
             lblHint.Name = "lblHint";
             lblHint.Size = new Size(702, 25);
             lblHint.TabIndex = 0;
-            lblHint.Text = "Only active 'Booked' tickets whose departure time is in the future can be refunded.";
+            lblHint.Text = "Only 'Booked' tickets with a future departure can be refunded.";
             // 
             // HistoryForm
             // 
@@ -267,12 +267,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1080, 660);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlFooter);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(900, 560);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "HistoryForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Booking History & Refunds - Bus Ticketing System";

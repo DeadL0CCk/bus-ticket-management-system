@@ -433,12 +433,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1080, 660);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlEditor);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(920, 580);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "ManageStaffForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Manage Counter Staff - Bus Ticketing System";

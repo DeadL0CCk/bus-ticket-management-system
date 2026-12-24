@@ -3,6 +3,7 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
 using BusTicketingSystem.Database;
+using BusTicketingSystem.Security;
 
 namespace BusTicketingSystem.Forms
 {
@@ -15,7 +16,7 @@ namespace BusTicketingSystem.Forms
 
         private void btnRegister_Click(object? sender, EventArgs e)
         {
-            if (!TryValidateInputs(out int userId, out string fullName, out string phone, out string? email, out string password))
+            if (!TryValidateInputs(out string fullName, out string phone, out string? email, out string password))
             {
                 return;
             }
@@ -25,10 +26,10 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                RegisterPassenger(userId, fullName, phone, email, password);
+                int newUserId = RegisterPassenger(fullName, phone, email, password);
 
                 MessageBox.Show(
-                    "Passenger account created successfully! You can now sign in with your User ID.",
+                    $"Passenger account created successfully!\n\nYour User ID is {newUserId}.\nKeep this ID safe. Use it with your password to sign in.",
                     "Registration Complete",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
@@ -38,10 +39,18 @@ namespace BusTicketingSystem.Forms
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
                 MessageBox.Show(
-                    "An account with this User ID, phone number, or email already exists.\nPlease review your details and try again.",
+                    "An account with this phone number or email already exists.\nPlease review your details and try again.",
                     "Duplicate Account",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+            }
+            catch (SqlException ex) when (ex.Number == 208)
+            {
+                MessageBox.Show(
+                    "The Passenger User ID sequence is missing from the database.\nRun passenger_id_sequence.sql once, then try again.",
+                    "Database Setup Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
             catch (Exception ex)
             {
@@ -64,31 +73,16 @@ namespace BusTicketingSystem.Forms
         }
 
         private bool TryValidateInputs(
-            out int userId,
             out string fullName,
             out string phone,
             out string? email,
             out string password)
         {
-            userId = 0;
             fullName = txtFullName.Text.Trim();
             phone = txtPhone.Text.Trim();
             string emailInput = txtEmail.Text.Trim();
             email = string.IsNullOrWhiteSpace(emailInput) ? null : emailInput;
             password = txtPassword.Text;
-
-            string userIdInput = txtUserId.Text.Trim();
-            if (string.IsNullOrWhiteSpace(userIdInput))
-            {
-                ShowValidationError("Please enter a numeric User ID.", txtUserId);
-                return false;
-            }
-
-            if (!int.TryParse(userIdInput, out userId) || userId <= 0)
-            {
-                ShowValidationError("User ID must be a valid positive integer.", txtUserId, selectAll: true);
-                return false;
-            }
 
             if (string.IsNullOrWhiteSpace(fullName))
             {
@@ -131,8 +125,14 @@ namespace BusTicketingSystem.Forms
             }
         }
 
-        private static void RegisterPassenger(int userId, string fullName, string phone, string? email, string password)
+        /// <summary>
+        /// Creates the passenger account with the next system-assigned User ID from
+        /// the 3000+ range. LOGINS and USERS are inserted in one transaction.
+        /// </summary>
+        private static int RegisterPassenger(string fullName, string phone, string? email, string password)
         {
+            const string nextIdSql = "SELECT NEXT VALUE FOR dbo.PassengerUserIdSeq";
+
             const string insertLoginSql = @"
                 INSERT INTO LOGINS (user_id, password_hash, role)
                 VALUES (@userId, @passwordHash, 'Passenger')";
@@ -148,11 +148,17 @@ namespace BusTicketingSystem.Forms
             using SqlTransaction transaction = conn.BeginTransaction();
             try
             {
+                int userId;
+                using (var nextIdCmd = new SqlCommand(nextIdSql, conn, transaction))
+                {
+                    userId = Convert.ToInt32(nextIdCmd.ExecuteScalar());
+                }
+
                 // Insert into LOGINS before USERS to satisfy FK_Users_Logins.
                 using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
                 {
                     loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = password;
+                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
                     loginCmd.ExecuteNonQuery();
                 }
 
@@ -166,6 +172,7 @@ namespace BusTicketingSystem.Forms
                 }
 
                 transaction.Commit();
+                return userId;
             }
             catch
             {

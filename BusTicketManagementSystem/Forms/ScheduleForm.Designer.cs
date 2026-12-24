@@ -386,12 +386,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1100, 660);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlEditor);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(940, 580);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "ScheduleForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Manage Trip Schedules - Bus Ticketing System";

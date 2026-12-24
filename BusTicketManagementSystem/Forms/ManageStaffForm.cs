@@ -5,6 +5,7 @@ using System.Drawing;
 using System.Windows.Forms;
 using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
+using BusTicketingSystem.Security;
 
 namespace BusTicketingSystem.Forms
 {
@@ -80,6 +81,9 @@ namespace BusTicketingSystem.Forms
 
                 dgvStaff.DataSource = dt;
                 DashboardHelper.StyleGrid(dgvStaff);
+                DashboardHelper.SetColumnWeights(dgvStaff,
+                    ("User ID", 82f), ("Full Name", 127f), ("Phone", 129f),
+                    ("Email", 174f), ("Role", 122f));
             }
             catch (Exception ex)
             {
@@ -211,7 +215,7 @@ namespace BusTicketingSystem.Forms
                     using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
                     {
                         loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = password;
+                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
                         loginCmd.ExecuteNonQuery();
                     }
 
@@ -290,7 +294,7 @@ namespace BusTicketingSystem.Forms
                             WHERE user_id = @userId AND role = 'CounterStaff'";
 
                         using var loginCmd = new SqlCommand(updateLoginSql, conn, transaction);
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = password;
+                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 255).Value = PasswordHasher.Hash(password);
                         loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
                         loginCmd.ExecuteNonQuery();
                     }

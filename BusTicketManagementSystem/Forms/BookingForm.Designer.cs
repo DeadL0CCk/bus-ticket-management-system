@@ -130,7 +130,7 @@ namespace BusTicketingSystem.Forms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(364, 42);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "Seat Selection & Booking";
+            lblTitle.Text = "Seat Selection && Booking";
             // 
             // pnlRight
             // 
@@ -172,7 +172,7 @@ namespace BusTicketingSystem.Forms
             btnBookPrint.Name = "btnBookPrint";
             btnBookPrint.Size = new Size(363, 44);
             btnBookPrint.TabIndex = 9;
-            btnBookPrint.Text = "Book & Print";
+            btnBookPrint.Text = "Book && Print";
             btnBookPrint.UseVisualStyleBackColor = false;
             btnBookPrint.Click += btnBookPrint_Click;
             // 
@@ -689,7 +689,9 @@ namespace BusTicketingSystem.Forms
             Controls.Add(pnlRight);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(980, 660);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "BookingForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Book Seat & Issue Ticket - Bus Ticketing System";

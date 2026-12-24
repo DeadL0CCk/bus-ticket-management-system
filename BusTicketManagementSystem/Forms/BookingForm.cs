@@ -46,7 +46,7 @@ namespace BusTicketingSystem.Forms
             if (_currentUser is Passenger)
             {
                 lblTitle.Text = "Book Available Seat";
-                btnBookPrint.Text = "Book & Print";
+                btnBookPrint.Text = "Book && Print";
             }
 
             foreach (SeatButton seatButton in GetDesignerSeatButtons())

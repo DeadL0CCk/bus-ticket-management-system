@@ -69,5 +69,26 @@ namespace BusTicketingSystem.Forms
                 dgvTrips,
                 lblResultCount);
         }
+
+        private void btnBoarding_Click(object? sender, EventArgs e)
+        {
+            if (_user is not CounterStaff)
+            {
+                MessageBox.Show(
+                    "Boarding check-in is only available to Counter Staff.",
+                    "Access Denied",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
+
+            DashboardHelper.OpenModalAndRefreshTrips(
+                this,
+                new BoardingManifestForm(_user),
+                _user,
+                txtSearch.Text,
+                dgvTrips,
+                lblResultCount);
+        }
     }
 }

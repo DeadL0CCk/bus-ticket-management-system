@@ -22,9 +22,15 @@ namespace BusTicketingSystem.Forms
                 grid.DataSource = trips;
                 StyleGrid(grid);
 
-                FormatColumnIfPresent(grid, "Departure", "dd MMM yyyy, hh:mm tt");
-                FormatColumnIfPresent(grid, "Arrival", "dd MMM yyyy, hh:mm tt");
+                FormatColumnIfPresent(grid, "Departure", "dd MMM HH:mm");
+                FormatColumnIfPresent(grid, "Arrival", "dd MMM HH:mm");
                 FormatColumnIfPresent(grid, "Fare", "N2");
+                StyleCompactGrid(grid);
+                SetColumnWeights(grid,
+                    ("Trip ID", 46f), ("Origin", 100f), ("Destination", 102f),
+                    ("Coach No", 110f), ("Bus Type", 68f),
+                    ("Departure", 106f), ("Arrival", 106f),
+                    ("Fare", 74f), ("Available Seats", 84f));
 
                 if (resultLabel != null)
                 {
@@ -73,6 +79,26 @@ namespace BusTicketingSystem.Forms
             grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(15, 23, 42);
             grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 252);
             grid.RowTemplate.Height = 32;
+        }
+
+        public static void StyleCompactGrid(DataGridView grid)
+        {
+            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
+            grid.DefaultCellStyle.Font = new Font("Segoe UI", 8F, FontStyle.Regular);
+            grid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            grid.ColumnHeadersHeight = 42;
+        }
+
+        public static void SetColumnWeights(DataGridView grid, params (string ColumnName, float Weight)[] weights)
+        {
+            foreach ((string columnName, float weight) in weights)
+            {
+                DataGridViewColumn? column = grid.Columns[columnName];
+                if (column != null)
+                {
+                    column.FillWeight = weight;
+                }
+            }
         }
 
         public static void FormatColumnIfPresent(DataGridView grid, string columnName, string format)

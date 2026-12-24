@@ -153,7 +153,7 @@ namespace BusTicketingSystem.Forms
             lblBreakdownTitle.Name = "lblBreakdownTitle";
             lblBreakdownTitle.Size = new Size(438, 32);
             lblBreakdownTitle.TabIndex = 2;
-            lblBreakdownTitle.Text = "Revenue Breakdown by Route & Coach";
+            lblBreakdownTitle.Text = "Revenue Breakdown by Route && Coach";
             // 
             // pnlKpis
             // 
@@ -172,9 +172,9 @@ namespace BusTicketingSystem.Forms
             pnlKpiCancelled.BorderStyle = BorderStyle.FixedSingle;
             pnlKpiCancelled.Controls.Add(lblCancelledValue);
             pnlKpiCancelled.Controls.Add(lblCancelledTitle);
-            pnlKpiCancelled.Location = new Point(688, 0);
+            pnlKpiCancelled.Location = new Point(744, 0);
             pnlKpiCancelled.Name = "pnlKpiCancelled";
-            pnlKpiCancelled.Size = new Size(324, 104);
+            pnlKpiCancelled.Size = new Size(348, 104);
             pnlKpiCancelled.TabIndex = 2;
             // 
             // lblCancelledValue
@@ -205,9 +205,9 @@ namespace BusTicketingSystem.Forms
             pnlKpiBooked.BorderStyle = BorderStyle.FixedSingle;
             pnlKpiBooked.Controls.Add(lblBookedValue);
             pnlKpiBooked.Controls.Add(lblBookedTitle);
-            pnlKpiBooked.Location = new Point(344, 0);
+            pnlKpiBooked.Location = new Point(372, 0);
             pnlKpiBooked.Name = "pnlKpiBooked";
-            pnlKpiBooked.Size = new Size(324, 104);
+            pnlKpiBooked.Size = new Size(348, 104);
             pnlKpiBooked.TabIndex = 1;
             // 
             // lblBookedValue
@@ -240,7 +240,7 @@ namespace BusTicketingSystem.Forms
             pnlKpiRevenue.Controls.Add(lblRevenueTitle);
             pnlKpiRevenue.Location = new Point(0, 0);
             pnlKpiRevenue.Name = "pnlKpiRevenue";
-            pnlKpiRevenue.Size = new Size(324, 104);
+            pnlKpiRevenue.Size = new Size(348, 104);
             pnlKpiRevenue.TabIndex = 0;
             // 
             // lblRevenueValue
@@ -361,11 +361,13 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1060, 660);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(920, 560);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "RevenueReportForm";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Revenue Reports - Bus Ticketing System";

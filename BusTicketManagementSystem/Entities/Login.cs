@@ -2,6 +2,7 @@
 using System.Data;
 using Microsoft.Data.SqlClient;
 using BusTicketingSystem.Database;
+using BusTicketingSystem.Security;
 
 namespace BusTicketingSystem.Entities
 {
@@ -40,8 +41,8 @@ namespace BusTicketingSystem.Entities
             }
 
             DataRow row = result.Rows[0];
-            string storedPassword = Convert.ToString(row["password_hash"]) ?? string.Empty;
-            if (!string.Equals(storedPassword, password, StringComparison.Ordinal))
+            string storedHash = Convert.ToString(row["password_hash"]) ?? string.Empty;
+            if (!PasswordHasher.Verify(password, storedHash))
             {
                 return null;
             }

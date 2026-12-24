@@ -113,7 +113,7 @@ namespace BusTicketingSystem.Forms
             pnlSidebar.Dock = DockStyle.Left;
             pnlSidebar.Location = new Point(0, 76);
             pnlSidebar.Name = "pnlSidebar";
-            pnlSidebar.Size = new Size(240, 564);
+            pnlSidebar.Size = new Size(280, 564);
             pnlSidebar.TabIndex = 1;
             // 
             // btnBookingHistory
@@ -128,7 +128,7 @@ namespace BusTicketingSystem.Forms
             btnBookingHistory.Location = new Point(16, 104);
             btnBookingHistory.Name = "btnBookingHistory";
             btnBookingHistory.Padding = new Padding(12, 0, 0, 0);
-            btnBookingHistory.Size = new Size(208, 42);
+            btnBookingHistory.Size = new Size(248, 42);
             btnBookingHistory.TabIndex = 2;
             btnBookingHistory.Text = "View My Booking History";
             btnBookingHistory.TextAlign = ContentAlignment.MiddleLeft;
@@ -147,7 +147,7 @@ namespace BusTicketingSystem.Forms
             btnBookSeat.Location = new Point(16, 52);
             btnBookSeat.Name = "btnBookSeat";
             btnBookSeat.Padding = new Padding(12, 0, 0, 0);
-            btnBookSeat.Size = new Size(208, 42);
+            btnBookSeat.Size = new Size(248, 42);
             btnBookSeat.TabIndex = 1;
             btnBookSeat.Text = "Book Available Seat";
             btnBookSeat.TextAlign = ContentAlignment.MiddleLeft;
@@ -174,7 +174,7 @@ namespace BusTicketingSystem.Forms
             pnlMain.Controls.Add(lblSearchHint);
             pnlMain.Controls.Add(lblSearchSection);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(240, 76);
+            pnlMain.Location = new Point(280, 76);
             pnlMain.Name = "pnlMain";
             pnlMain.Size = new Size(800, 564);
             pnlMain.TabIndex = 2;
@@ -298,12 +298,14 @@ namespace BusTicketingSystem.Forms
             AutoScaleDimensions = new SizeF(10F, 25F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
-            ClientSize = new Size(1040, 640);
+            ClientSize = new Size(1140, 755);
             Controls.Add(pnlMain);
             Controls.Add(pnlSidebar);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            MinimumSize = new Size(920, 560);
+            FormBorderStyle = FormBorderStyle.FixedSingle;
+            MaximizeBox = false;
+            MinimumSize = new Size(1140, 755);
             Name = "PassengerDashboard";
             StartPosition = FormStartPosition.CenterScreen;
             Text = "Passenger Dashboard - Bus Ticketing System";
