@@ -51,6 +51,75 @@ namespace BusTicketingSystem.Entities
             return CreateUserForRole(role, authenticatedId, fullName, phone, email);
         }
 
+        /// <summary>
+        /// Verifies the current password and replaces the stored hash with a hash of the new password.
+        /// Returns false when the current password is incorrect.
+        /// </summary>
+        public static bool ChangePassword(int userId, string currentPassword, string newPassword)
+        {
+            const string selectSql = "SELECT password_hash FROM LOGINS WHERE user_id = @userId";
+            const string updateSql = "UPDATE LOGINS SET password_hash = @passwordHash WHERE user_id = @userId";
+
+            var db = new DbConnection();
+            SqlParameter[] selectParameters =
+            {
+                new SqlParameter("@userId", SqlDbType.Int) { Value = userId }
+            };
+
+            object? storedValue = db.ExecuteScalar(selectSql, selectParameters);
+            string storedHash = Convert.ToString(storedValue) ?? string.Empty;
+            if (!PasswordHasher.Verify(currentPassword, storedHash))
+            {
+                return false;
+            }
+
+            string newHash = PasswordHasher.Hash(newPassword);
+            SqlParameter[] updateParameters =
+            {
+                new SqlParameter("@passwordHash", SqlDbType.VarChar, 100) { Value = newHash },
+                new SqlParameter("@userId", SqlDbType.Int) { Value = userId }
+            };
+
+            db.ExecuteNonQuery(updateSql, updateParameters);
+            return true;
+        }
+
+        /// <summary>
+        /// Resets a forgotten password when the User ID and registered phone number match.
+        /// Returns false when no account matches both details.
+        /// </summary>
+        public static bool ResetPassword(int userId, string phone, string newPassword)
+        {
+            const string matchSql = @"
+                SELECT COUNT(*)
+                FROM USERS
+                WHERE user_id = @userId AND LTRIM(RTRIM(phone)) = @phone";
+            const string updateSql = "UPDATE LOGINS SET password_hash = @passwordHash WHERE user_id = @userId";
+
+            var db = new DbConnection();
+            SqlParameter[] matchParameters =
+            {
+                new SqlParameter("@userId", SqlDbType.Int) { Value = userId },
+                new SqlParameter("@phone", SqlDbType.VarChar, 20) { Value = phone.Trim() }
+            };
+
+            object? matchCount = db.ExecuteScalar(matchSql, matchParameters);
+            if (Convert.ToInt32(matchCount) == 0)
+            {
+                return false;
+            }
+
+            string newHash = PasswordHasher.Hash(newPassword);
+            SqlParameter[] updateParameters =
+            {
+                new SqlParameter("@passwordHash", SqlDbType.VarChar, 100) { Value = newHash },
+                new SqlParameter("@userId", SqlDbType.Int) { Value = userId }
+            };
+
+            db.ExecuteNonQuery(updateSql, updateParameters);
+            return true;
+        }
+
         private static User CreateUserForRole(string role, int userId, string fullName, string phone, string? email)
         {
             return role.ToUpperInvariant() switch

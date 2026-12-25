@@ -94,6 +94,21 @@ namespace BusTicketingSystem.Forms
             }
         }
 
+        private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+        }
+
+        private void lnkForgotPassword_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
+        {
+            string userIdInput = txtUserId.Text.Trim();
+            int? prefillUserId = int.TryParse(userIdInput, out int userId) ? userId : null;
+
+            using var forgotForm = new ForgotPasswordForm(prefillUserId);
+            forgotForm.ShowDialog(this);
+            txtUserId.Focus();
+        }
+
         private void lnkRegister_LinkClicked(object? sender, LinkLabelLinkClickedEventArgs e)
         {
             var registerForm = new RegisterForm();

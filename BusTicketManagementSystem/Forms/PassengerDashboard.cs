@@ -32,6 +32,12 @@ namespace BusTicketingSystem.Forms
             txtSearch.Focus();
         }
 
+        private void btnChangePassword_Click(object? sender, EventArgs e)
+        {
+            using var form = new ChangePasswordForm(_user);
+            form.ShowDialog(this);
+        }
+
         private void btnLogout_Click(object? sender, EventArgs e)
         {
             this.Close();

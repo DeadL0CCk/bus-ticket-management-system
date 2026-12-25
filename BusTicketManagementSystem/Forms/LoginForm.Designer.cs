@@ -34,6 +34,8 @@ namespace BusTicketingSystem.Forms
             lblBrand = new Label();
             pnlCard = new Panel();
             lnkRegister = new LinkLabel();
+            lnkForgotPassword = new LinkLabel();
+            chkShowPassword = new CheckBox();
             btnSignIn = new Button();
             txtPassword = new TextBox();
             lblPassword = new Label();
@@ -94,15 +96,17 @@ namespace BusTicketingSystem.Forms
             pnlCard.BackColor = Color.White;
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
             pnlCard.Controls.Add(lnkRegister);
+            pnlCard.Controls.Add(lnkForgotPassword);
+            pnlCard.Controls.Add(chkShowPassword);
             pnlCard.Controls.Add(btnSignIn);
             pnlCard.Controls.Add(txtPassword);
             pnlCard.Controls.Add(lblPassword);
             pnlCard.Controls.Add(txtUserId);
             pnlCard.Controls.Add(lblUserId);
             pnlCard.Controls.Add(lblCardHeader);
-            pnlCard.Location = new Point(330, 249);
+            pnlCard.Location = new Point(330, 235);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(480, 372);
+            pnlCard.Size = new Size(480, 420);
             pnlCard.TabIndex = 1;
             // 
             // lnkRegister
@@ -111,15 +115,45 @@ namespace BusTicketingSystem.Forms
             lnkRegister.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             lnkRegister.LinkBehavior = LinkBehavior.HoverUnderline;
             lnkRegister.LinkColor = Color.FromArgb(37, 99, 235);
-            lnkRegister.Location = new Point(44, 314);
+            lnkRegister.Location = new Point(44, 366);
             lnkRegister.Name = "lnkRegister";
             lnkRegister.Size = new Size(392, 26);
-            lnkRegister.TabIndex = 5;
+            lnkRegister.TabIndex = 7;
             lnkRegister.TabStop = true;
             lnkRegister.Text = "New Passenger? Sign Up";
             lnkRegister.TextAlign = ContentAlignment.MiddleCenter;
             lnkRegister.VisitedLinkColor = Color.FromArgb(37, 99, 235);
             lnkRegister.LinkClicked += lnkRegister_LinkClicked;
+            // 
+            // lnkForgotPassword
+            // 
+            lnkForgotPassword.ActiveLinkColor = Color.FromArgb(29, 78, 216);
+            lnkForgotPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            lnkForgotPassword.LinkBehavior = LinkBehavior.HoverUnderline;
+            lnkForgotPassword.LinkColor = Color.FromArgb(37, 99, 235);
+            lnkForgotPassword.Location = new Point(44, 330);
+            lnkForgotPassword.Name = "lnkForgotPassword";
+            lnkForgotPassword.Size = new Size(392, 26);
+            lnkForgotPassword.TabIndex = 6;
+            lnkForgotPassword.TabStop = true;
+            lnkForgotPassword.Text = "Forgot Password?";
+            lnkForgotPassword.TextAlign = ContentAlignment.MiddleCenter;
+            lnkForgotPassword.VisitedLinkColor = Color.FromArgb(37, 99, 235);
+            lnkForgotPassword.LinkClicked += lnkForgotPassword_LinkClicked;
+            // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Cursor = Cursors.Hand;
+            chkShowPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
+            chkShowPassword.Location = new Point(44, 234);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.TabIndex = 4;
+            chkShowPassword.Text = "Show password";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // btnSignIn
             // 
@@ -131,10 +165,10 @@ namespace BusTicketingSystem.Forms
             btnSignIn.FlatStyle = FlatStyle.Flat;
             btnSignIn.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnSignIn.ForeColor = Color.White;
-            btnSignIn.Location = new Point(44, 246);
+            btnSignIn.Location = new Point(44, 272);
             btnSignIn.Name = "btnSignIn";
             btnSignIn.Size = new Size(392, 46);
-            btnSignIn.TabIndex = 4;
+            btnSignIn.TabIndex = 5;
             btnSignIn.Text = "Sign In";
             btnSignIn.UseVisualStyleBackColor = false;
             btnSignIn.Click += btnSignIn_Click;
@@ -234,5 +268,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.Button btnSignIn;
         private System.Windows.Forms.LinkLabel lnkRegister;
+        private System.Windows.Forms.LinkLabel lnkForgotPassword;
+        private System.Windows.Forms.CheckBox chkShowPassword;
     }
 }

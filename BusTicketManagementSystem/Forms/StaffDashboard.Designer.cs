@@ -34,6 +34,7 @@ namespace BusTicketingSystem.Forms
             lblTitle = new Label();
             pnlSidebar = new Panel();
             btnBoarding = new Button();
+            btnChangePassword = new Button();
             btnCancelRefund = new Button();
             btnManageTrips = new Button();
             btnBookTicket = new Button();
@@ -109,6 +110,7 @@ namespace BusTicketingSystem.Forms
             // pnlSidebar
             // 
             pnlSidebar.BackColor = Color.FromArgb(30, 41, 59);
+            pnlSidebar.Controls.Add(btnChangePassword);
             pnlSidebar.Controls.Add(btnBoarding);
             pnlSidebar.Controls.Add(btnCancelRefund);
             pnlSidebar.Controls.Add(btnManageTrips);
@@ -138,6 +140,25 @@ namespace BusTicketingSystem.Forms
             btnBoarding.TextAlign = ContentAlignment.MiddleLeft;
             btnBoarding.UseVisualStyleBackColor = false;
             btnBoarding.Click += btnBoarding_Click;
+            // 
+            // btnChangePassword
+            // 
+            btnChangePassword.BackColor = Color.FromArgb(51, 65, 85);
+            btnChangePassword.Cursor = Cursors.Hand;
+            btnChangePassword.FlatAppearance.BorderSize = 0;
+            btnChangePassword.FlatAppearance.MouseOverBackColor = Color.FromArgb(37, 99, 235);
+            btnChangePassword.FlatStyle = FlatStyle.Flat;
+            btnChangePassword.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnChangePassword.ForeColor = Color.White;
+            btnChangePassword.Location = new Point(16, 260);
+            btnChangePassword.Name = "btnChangePassword";
+            btnChangePassword.Padding = new Padding(8, 0, 0, 0);
+            btnChangePassword.Size = new Size(248, 42);
+            btnChangePassword.TabIndex = 5;
+            btnChangePassword.Text = "Change Password";
+            btnChangePassword.TextAlign = ContentAlignment.MiddleLeft;
+            btnChangePassword.UseVisualStyleBackColor = false;
+            btnChangePassword.Click += btnChangePassword_Click;
             // 
             // btnCancelRefund
             // 
@@ -376,6 +397,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.Button btnManageTrips;
         private System.Windows.Forms.Button btnCancelRefund;
         private System.Windows.Forms.Button btnBoarding;
+        private System.Windows.Forms.Button btnChangePassword;
         private System.Windows.Forms.Panel pnlMain;
         private System.Windows.Forms.Label lblSearchSection;
         private System.Windows.Forms.Label lblSearchHint;

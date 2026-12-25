@@ -5,7 +5,10 @@ A Windows desktop application for managing bus ticket sales. It is built with C#
 ## Features
 
 - Login with role-based dashboards: Admin, Counter Staff, and Passenger.
+- Show password checkbox on the Sign In screen.
+- Forgot Password link on the Sign In screen. The user enters the User ID and the phone number on the account, then sets a new password of at least 6 characters.
 - Passenger self-registration with a system-assigned User ID.
+- Change password screen for every signed-in user. It asks for the current password and a new password of at least 6 characters.
 - Trip search by trip ID, origin, destination, coach number, bus type, or date.
 - AC and Non-AC bus seat maps:
   - AC buses use a 3-column `1+2` layout with an aisle.
@@ -26,7 +29,7 @@ A Windows desktop application for managing bus ticket sales. It is built with C#
 | --- | --- |
 | Admin | Search trips, manage buses, routes, trips, and counter staff, and view revenue reports. |
 | Counter Staff | Search trips, book tickets, manage trips, cancel and refund tickets, print receipts, and check in passengers. |
-| Passenger | Register, search trips, book seats, view booking history, cancel tickets, and reprint receipts. |
+| Passenger | Register, search trips, book seats, view booking history, cancel tickets, reprint receipts, and change password. |
 
 ## Tech Stack
 
@@ -107,8 +110,9 @@ All demo accounts use the User ID as the login name.
 | `2001` | Counter Staff | `staff123` |
 | `3001` | Passenger | `pass123` |
 | `3002` | Passenger | `pass123` |
+| `1002` | Passenger | `pass123` |
 
-The sample data also includes passenger `1002`. Its password is not documented here. New passengers can create their own account from the registration screen.
+New passengers can create their own account from the registration screen. Signed-in users can change their password from the Change Password button on their dashboard. A user who forgot the password can use the Forgot Password link on the Sign In screen with the User ID and registered phone number.
 
 ## Database Tables
 
