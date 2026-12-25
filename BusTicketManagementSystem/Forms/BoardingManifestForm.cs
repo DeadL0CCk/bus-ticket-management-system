@@ -2,8 +2,9 @@ using System;
 using System.Data;
 using System.Text;
 using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
+using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
-using BusTicketingSystem.Services;
 
 namespace BusTicketingSystem.Forms
 {
@@ -142,8 +143,36 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: BoardingService.GetManifest runs the SELECT on TICKET, USERS, SEAT, and PAYMENT.
-                DataTable manifest = BoardingService.GetManifest(tripId);
+                const string manifestSql = @"
+                    SELECT
+                        tk.ticket_id AS [Ticket ID],
+                        tk.passenger_id AS [Passenger ID],
+                        tk.issued_by AS [Issued By],
+                        tk.seat_id AS [Seat ID],
+                        u.full_name AS [Passenger],
+                        u.phone AS [Phone],
+                        s.seat_no AS [Seat],
+                        tk.fare AS [Fare],
+                        ISNULL(p.method, 'N/A') AS [Payment],
+                        tk.status AS [Status],
+                        tk.booked_at AS [Booked At],
+                        CASE WHEN tk.boarded_at IS NULL THEN 'Waiting' ELSE 'Boarded' END AS [Boarding],
+                        tk.boarded_at AS [Boarded At],
+                        ISNULL(bu.full_name, '') AS [Boarded By]
+                    FROM TICKET tk
+                    INNER JOIN USERS u ON tk.passenger_id = u.user_id
+                    INNER JOIN SEAT s ON tk.seat_id = s.seat_id
+                    LEFT JOIN PAYMENT p ON tk.ticket_id = p.ticket_id
+                    LEFT JOIN USERS bu ON tk.boarded_by = bu.user_id
+                    WHERE tk.trip_id = @tripId
+                      AND tk.status = 'Booked'
+                    ORDER BY s.seat_no ASC, tk.ticket_id ASC";
+
+                var db = new DbConnection();
+                DataTable manifest = db.ExecuteQuery(manifestSql, new[]
+                {
+                    new SqlParameter("@tripId", SqlDbType.Int) { Value = tripId }
+                });
 
                 dgvManifest.DataSource = manifest;
                 DashboardHelper.StyleGrid(dgvManifest);
@@ -245,8 +274,20 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: BoardingService.CheckInTicket runs the UPDATE on TICKET.
-                int affected = BoardingService.CheckInTicket(ticketId, ticket.BoardedAt!.Value, ticket.BoardedBy!.Value);
+                const string updateSql = @"
+                    UPDATE TICKET
+                    SET boarded_at = @boardedAt, boarded_by = @boardedBy
+                    WHERE ticket_id = @ticketId
+                      AND status = 'Booked'
+                      AND boarded_at IS NULL";
+
+                var db = new DbConnection();
+                int affected = db.ExecuteNonQuery(updateSql, new[]
+                {
+                    new SqlParameter("@boardedAt", SqlDbType.DateTime2) { Value = ticket.BoardedAt!.Value },
+                    new SqlParameter("@boardedBy", SqlDbType.Int) { Value = ticket.BoardedBy!.Value },
+                    new SqlParameter("@ticketId", SqlDbType.Int) { Value = ticketId }
+                });
 
                 if (affected == 0)
                 {

@@ -1,7 +1,9 @@
 using System;
+using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
-using BusTicketingSystem.Entities;
+using BusTicketingSystem.Database;
+using BusTicketingSystem.Security;
 
 namespace BusTicketingSystem.Forms
 {
@@ -29,8 +31,7 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: Login.RegisterPassenger hashes the password and writes USERS and LOGINS.
-                int newUserId = Login.RegisterPassenger(fullName, phone, email, password);
+                int newUserId = RegisterPassenger(fullName, phone, email, password);
 
                 MessageBox.Show(
                     $"Passenger account created successfully!\n\nYour User ID is {newUserId}.\nKeep this ID safe. Use it with your password to sign in.",
@@ -127,6 +128,55 @@ namespace BusTicketingSystem.Forms
             {
                 target.SelectAll();
             }
+        }
+
+        /// <summary>
+        /// Creates the passenger account with the next system-assigned User ID from
+        /// the 3000+ range. LOGINS and USERS are inserted in one transaction.
+        /// </summary>
+        private static int RegisterPassenger(string fullName, string phone, string? email, string password)
+        {
+            string passwordHash = PasswordHasher.Hash(password);
+
+            const string nextIdSql = "SELECT NEXT VALUE FOR dbo.PassengerUserIdSeq";
+
+            const string insertLoginSql = @"
+                INSERT INTO LOGINS (user_id, password_hash, role)
+                VALUES (@userId, @passwordHash, 'Passenger')";
+
+            const string insertUserSql = @"
+                INSERT INTO USERS (user_id, full_name, phone, email)
+                VALUES (@userId, @fullName, @phone, @email)";
+
+            var db = new DbConnection();
+            int userId = 0;
+
+            db.ExecuteInTransaction((conn, transaction) =>
+            {
+                using (var nextIdCmd = new SqlCommand(nextIdSql, conn, transaction))
+                {
+                    userId = Convert.ToInt32(nextIdCmd.ExecuteScalar());
+                }
+
+                // Insert into LOGINS before USERS to satisfy FK_Users_Logins.
+                using (var loginCmd = new SqlCommand(insertLoginSql, conn, transaction))
+                {
+                    loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
+                    loginCmd.ExecuteNonQuery();
+                }
+
+                using (var userCmd = new SqlCommand(insertUserSql, conn, transaction))
+                {
+                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
+                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
+                    userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
+                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
+                    userCmd.ExecuteNonQuery();
+                }
+            });
+
+            return userId;
         }
     }
 }

@@ -1,9 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Windows.Forms;
+using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
-using BusTicketingSystem.Services;
 
 namespace BusTicketingSystem.Forms
 {
@@ -56,8 +57,15 @@ namespace BusTicketingSystem.Forms
         {
             try
             {
-                // Backend call: TripService.GetRoutes runs the SELECT on ROUTE.
-                DataTable dt = TripService.GetRoutes();
+                var db = new DbConnection();
+                const string sql = @"
+                    SELECT
+                        route_id,
+                        origin + ' -> ' + destination AS display_name
+                    FROM ROUTE
+                    ORDER BY origin ASC, destination ASC";
+
+                DataTable dt = db.ExecuteQuery(sql);
                 cmbRoute.DataSource = dt;
                 cmbRoute.DisplayMember = "display_name";
                 cmbRoute.ValueMember = "route_id";
@@ -72,8 +80,16 @@ namespace BusTicketingSystem.Forms
         {
             try
             {
-                // Backend call: TripService.GetBuses runs the SELECT on BUS and BUS_TYPE.
-                DataTable dt = TripService.GetBuses();
+                var db = new DbConnection();
+                const string sql = @"
+                    SELECT
+                        b.bus_id,
+                        b.coach_no + ' - ' + bt.type_name + ' (' + CAST(b.total_seats AS VARCHAR(10)) + ' seats)' AS display_name
+                    FROM BUS b
+                    INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
+                    ORDER BY b.coach_no ASC";
+
+                DataTable dt = db.ExecuteQuery(sql);
                 cmbBus.DataSource = dt;
                 cmbBus.DisplayMember = "display_name";
                 cmbBus.ValueMember = "bus_id";
@@ -89,8 +105,36 @@ namespace BusTicketingSystem.Forms
             _isLoading = true;
             try
             {
-                // Backend call: TripService.SearchTrips runs the SELECT on TRIP, ROUTE, BUS, and BUS_TYPE.
-                DataTable dt = TripService.SearchTrips(txtSearch.Text);
+                const string sql = @"
+                    SELECT
+                        t.trip_id AS [Trip ID],
+                        t.route_id AS [route_id],
+                        t.bus_id AS [bus_id],
+                        r.origin AS [Origin],
+                        r.destination AS [Destination],
+                        b.coach_no AS [Coach No],
+                        bt.type_name AS [Bus Type],
+                        t.departure_time AS [Departure],
+                        t.arrival_time AS [Arrival]
+                    FROM TRIP t
+                    INNER JOIN ROUTE r ON t.route_id = r.route_id
+                    INNER JOIN BUS b ON t.bus_id = b.bus_id
+                    INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
+                    WHERE (@keyword = ''
+                        OR CAST(t.trip_id AS VARCHAR(20)) LIKE @pattern
+                        OR r.origin LIKE @pattern
+                        OR r.destination LIKE @pattern
+                        OR b.coach_no LIKE @pattern
+                        OR bt.type_name LIKE @pattern)
+                    ORDER BY t.departure_time ASC, t.trip_id ASC";
+
+                string keyword = txtSearch.Text.Trim();
+                var db = new DbConnection();
+                DataTable dt = db.ExecuteQuery(sql, new[]
+                {
+                    new SqlParameter("@keyword", SqlDbType.VarChar, 100) { Value = keyword },
+                    new SqlParameter("@pattern", SqlDbType.VarChar, 102) { Value = $"%{keyword}%" }
+                });
 
                 dgvTrips.DataSource = dt;
                 DashboardHelper.StyleGrid(dgvTrips);
@@ -200,8 +244,12 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: TripService.AddTrip runs the INSERT on TRIP.
-                TripService.AddTrip(routeId, busId, departure, arrival);
+                var db = new DbConnection();
+                const string sql = @"
+                    INSERT INTO TRIP (route_id, bus_id, departure_time, arrival_time)
+                    VALUES (@routeId, @busId, @departureTime, @arrivalTime)";
+
+                db.ExecuteNonQuery(sql, BuildTripParameters(routeId, busId, departure, arrival));
                 MessageBox.Show("Trip scheduled successfully.", "Trip Added", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadTrips();
                 ClearForm();
@@ -227,8 +275,16 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: TripService.UpdateTrip runs the UPDATE on TRIP.
-                TripService.UpdateTrip(_selectedTripId, routeId, busId, departure, arrival);
+                var db = new DbConnection();
+                const string sql = @"
+                    UPDATE TRIP
+                    SET route_id = @routeId,
+                        bus_id = @busId,
+                        departure_time = @departureTime,
+                        arrival_time = @arrivalTime
+                    WHERE trip_id = @tripId";
+
+                db.ExecuteNonQuery(sql, BuildTripParameters(routeId, busId, departure, arrival, _selectedTripId));
                 MessageBox.Show("Trip updated successfully.", "Trip Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadTrips();
                 ClearForm();
@@ -260,8 +316,11 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                // Backend call: TripService.DeleteTrip runs the DELETE on TRIP.
-                TripService.DeleteTrip(_selectedTripId);
+                var db = new DbConnection();
+                db.ExecuteNonQuery("DELETE FROM TRIP WHERE trip_id = @tripId", new[]
+                {
+                    new SqlParameter("@tripId", SqlDbType.Int) { Value = _selectedTripId }
+                });
 
                 MessageBox.Show("Trip deleted successfully.", "Trip Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadTrips();
@@ -281,5 +340,27 @@ namespace BusTicketingSystem.Forms
             }
         }
 
+        private static SqlParameter[] BuildTripParameters(
+            int routeId,
+            int busId,
+            DateTime departure,
+            DateTime arrival,
+            int? tripId = null)
+        {
+            var list = new List<SqlParameter>
+            {
+                new SqlParameter("@routeId", SqlDbType.Int) { Value = routeId },
+                new SqlParameter("@busId", SqlDbType.Int) { Value = busId },
+                new SqlParameter("@departureTime", SqlDbType.DateTime) { Value = departure },
+                new SqlParameter("@arrivalTime", SqlDbType.DateTime) { Value = arrival }
+            };
+
+            if (tripId.HasValue)
+            {
+                list.Add(new SqlParameter("@tripId", SqlDbType.Int) { Value = tripId.Value });
+            }
+
+            return list.ToArray();
+        }
     }
 }
