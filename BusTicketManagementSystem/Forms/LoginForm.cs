@@ -6,9 +6,24 @@ namespace BusTicketingSystem.Forms
 {
     public partial class LoginForm : Form
     {
+        private readonly LockoutHelper _lockout;
+
         public LoginForm()
         {
             InitializeComponent();
+            _lockout = new LockoutHelper(
+                "SignIn", lblLockout, timerLockout, txtUserId, txtPassword, chkShowPassword, btnSignIn, lnkForgotPassword, lnkRegister);
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _lockout.Stop();
+            base.OnFormClosed(e);
+        }
+
+        private void timerLockout_Tick(object? sender, EventArgs e)
+        {
+            _lockout.Tick();
         }
 
         private void btnSignIn_Click(object? sender, EventArgs e)
@@ -66,8 +81,12 @@ namespace BusTicketingSystem.Forms
                         MessageBoxIcon.Error);
                     txtPassword.Clear();
                     txtPassword.Focus();
+                    _lockout.RecordFailure();
                     return;
                 }
+
+                _lockout.RecordSuccess();
+                chkShowPassword.Checked = false;
 
                 Form dashboard = user.OpenDashboard();
                 dashboard.FormClosed += (s, args) =>
@@ -89,7 +108,7 @@ namespace BusTicketingSystem.Forms
             }
             finally
             {
-                btnSignIn.Enabled = true;
+                btnSignIn.Enabled = !_lockout.IsLocked;
                 Cursor = Cursors.Default;
             }
         }

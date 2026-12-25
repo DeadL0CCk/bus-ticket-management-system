@@ -37,6 +37,7 @@ namespace BusTicketingSystem.Forms
             btnDelete = new Button();
             btnUpdate = new Button();
             btnAdd = new Button();
+            chkShowPassword = new CheckBox();
             lblPasswordHint = new Label();
             txtPassword = new TextBox();
             lblPassword = new Label();
@@ -121,6 +122,7 @@ namespace BusTicketingSystem.Forms
             pnlEditor.Controls.Add(btnDelete);
             pnlEditor.Controls.Add(btnUpdate);
             pnlEditor.Controls.Add(btnAdd);
+            pnlEditor.Controls.Add(chkShowPassword);
             pnlEditor.Controls.Add(lblPasswordHint);
             pnlEditor.Controls.Add(txtPassword);
             pnlEditor.Controls.Add(lblPassword);
@@ -147,10 +149,10 @@ namespace BusTicketingSystem.Forms
             btnClear.FlatStyle = FlatStyle.Flat;
             btnClear.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnClear.ForeColor = Color.FromArgb(30, 41, 59);
-            btnClear.Location = new Point(176, 468);
+            btnClear.Location = new Point(176, 496);
             btnClear.Name = "btnClear";
             btnClear.Size = new Size(140, 38);
-            btnClear.TabIndex = 8;
+            btnClear.TabIndex = 9;
             btnClear.Text = "Clear";
             btnClear.UseVisualStyleBackColor = false;
             btnClear.Click += btnClear_Click;
@@ -163,10 +165,10 @@ namespace BusTicketingSystem.Forms
             btnDelete.FlatStyle = FlatStyle.Flat;
             btnDelete.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnDelete.ForeColor = Color.White;
-            btnDelete.Location = new Point(22, 468);
+            btnDelete.Location = new Point(22, 496);
             btnDelete.Name = "btnDelete";
             btnDelete.Size = new Size(140, 38);
-            btnDelete.TabIndex = 7;
+            btnDelete.TabIndex = 8;
             btnDelete.Text = "Delete";
             btnDelete.UseVisualStyleBackColor = false;
             btnDelete.Click += btnDelete_Click;
@@ -179,10 +181,10 @@ namespace BusTicketingSystem.Forms
             btnUpdate.FlatStyle = FlatStyle.Flat;
             btnUpdate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnUpdate.ForeColor = Color.White;
-            btnUpdate.Location = new Point(176, 418);
+            btnUpdate.Location = new Point(176, 446);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(140, 38);
-            btnUpdate.TabIndex = 6;
+            btnUpdate.TabIndex = 7;
             btnUpdate.Text = "Update";
             btnUpdate.UseVisualStyleBackColor = false;
             btnUpdate.Click += btnUpdate_Click;
@@ -195,20 +197,34 @@ namespace BusTicketingSystem.Forms
             btnAdd.FlatStyle = FlatStyle.Flat;
             btnAdd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnAdd.ForeColor = Color.White;
-            btnAdd.Location = new Point(22, 418);
+            btnAdd.Location = new Point(22, 446);
             btnAdd.Name = "btnAdd";
             btnAdd.Size = new Size(140, 38);
-            btnAdd.TabIndex = 5;
+            btnAdd.TabIndex = 6;
             btnAdd.Text = "Add Staff";
             btnAdd.UseVisualStyleBackColor = false;
             btnAdd.Click += btnAdd_Click;
+            // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Cursor = Cursors.Hand;
+            chkShowPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
+            chkShowPassword.Location = new Point(22, 364);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.TabIndex = 5;
+            chkShowPassword.Text = "Show password";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // lblPasswordHint
             // 
             lblPasswordHint.AutoEllipsis = true;
             lblPasswordHint.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic, GraphicsUnit.Point, 0);
             lblPasswordHint.ForeColor = Color.FromArgb(100, 116, 139);
-            lblPasswordHint.Location = new Point(22, 363);
+            lblPasswordHint.Location = new Point(22, 394);
             lblPasswordHint.Name = "lblPasswordHint";
             lblPasswordHint.Size = new Size(294, 43);
             lblPasswordHint.TabIndex = 6;
@@ -473,6 +489,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.TextBox txtEmail;
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
+        private System.Windows.Forms.CheckBox chkShowPassword;
         private System.Windows.Forms.Label lblPasswordHint;
         private System.Windows.Forms.Button btnAdd;
         private System.Windows.Forms.Button btnUpdate;

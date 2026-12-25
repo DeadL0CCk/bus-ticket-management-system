@@ -28,11 +28,13 @@ namespace BusTicketingSystem.Forms
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             pnlHeader = new Panel();
             lblSubtitle = new Label();
             lblTitle = new Label();
             lblBrand = new Label();
             pnlCard = new Panel();
+            lblLockout = new Label();
             btnCancel = new Button();
             btnReset = new Button();
             chkShowPassword = new CheckBox();
@@ -45,6 +47,7 @@ namespace BusTicketingSystem.Forms
             txtUserId = new TextBox();
             lblUserId = new Label();
             lblInstruction = new Label();
+            timerLockout = new System.Windows.Forms.Timer(components);
             pnlHeader.SuspendLayout();
             pnlCard.SuspendLayout();
             SuspendLayout();
@@ -98,6 +101,7 @@ namespace BusTicketingSystem.Forms
             // 
             pnlCard.BackColor = Color.White;
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
+            pnlCard.Controls.Add(lblLockout);
             pnlCard.Controls.Add(btnCancel);
             pnlCard.Controls.Add(btnReset);
             pnlCard.Controls.Add(chkShowPassword);
@@ -112,8 +116,20 @@ namespace BusTicketingSystem.Forms
             pnlCard.Controls.Add(lblInstruction);
             pnlCard.Location = new Point(60, 130);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(480, 526);
+            pnlCard.Size = new Size(480, 560);
             pnlCard.TabIndex = 1;
+            // 
+            // lblLockout
+            // 
+            lblLockout.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblLockout.ForeColor = Color.FromArgb(220, 38, 38);
+            lblLockout.Location = new Point(44, 512);
+            lblLockout.Name = "lblLockout";
+            lblLockout.Size = new Size(392, 23);
+            lblLockout.TabIndex = 11;
+            lblLockout.Text = "Too many failed tries. Wait 30 seconds.";
+            lblLockout.TextAlign = ContentAlignment.MiddleCenter;
+            lblLockout.Visible = false;
             // 
             // btnCancel
             // 
@@ -269,6 +285,11 @@ namespace BusTicketingSystem.Forms
             lblInstruction.TabIndex = 0;
             lblInstruction.Text = "Enter your User ID and registered phone";
             // 
+            // timerLockout
+            // 
+            timerLockout.Interval = 250;
+            timerLockout.Tick += timerLockout_Tick;
+            // 
             // ForgotPasswordForm
             // 
             AcceptButton = btnReset;
@@ -276,7 +297,7 @@ namespace BusTicketingSystem.Forms
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
             CancelButton = btnCancel;
-            ClientSize = new Size(600, 690);
+            ClientSize = new Size(600, 720);
             Controls.Add(pnlCard);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -310,7 +331,9 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.Label lblConfirmPassword;
         private System.Windows.Forms.TextBox txtConfirmPassword;
         private System.Windows.Forms.CheckBox chkShowPassword;
+        private System.Windows.Forms.Label lblLockout;
         private System.Windows.Forms.Button btnReset;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.Timer timerLockout;
     }
 }

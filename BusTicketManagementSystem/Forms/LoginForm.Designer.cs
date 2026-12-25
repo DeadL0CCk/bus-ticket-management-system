@@ -28,11 +28,13 @@ namespace BusTicketingSystem.Forms
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             pnlHeader = new Panel();
             lblSubtitle = new Label();
             lblTitle = new Label();
             lblBrand = new Label();
             pnlCard = new Panel();
+            lblLockout = new Label();
             lnkRegister = new LinkLabel();
             lnkForgotPassword = new LinkLabel();
             chkShowPassword = new CheckBox();
@@ -42,6 +44,7 @@ namespace BusTicketingSystem.Forms
             txtUserId = new TextBox();
             lblUserId = new Label();
             lblCardHeader = new Label();
+            timerLockout = new System.Windows.Forms.Timer(components);
             pnlHeader.SuspendLayout();
             pnlCard.SuspendLayout();
             SuspendLayout();
@@ -95,6 +98,7 @@ namespace BusTicketingSystem.Forms
             // 
             pnlCard.BackColor = Color.White;
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
+            pnlCard.Controls.Add(lblLockout);
             pnlCard.Controls.Add(lnkRegister);
             pnlCard.Controls.Add(lnkForgotPassword);
             pnlCard.Controls.Add(chkShowPassword);
@@ -106,8 +110,20 @@ namespace BusTicketingSystem.Forms
             pnlCard.Controls.Add(lblCardHeader);
             pnlCard.Location = new Point(330, 235);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(480, 420);
+            pnlCard.Size = new Size(480, 448);
             pnlCard.TabIndex = 1;
+            // 
+            // lblLockout
+            // 
+            lblLockout.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            lblLockout.ForeColor = Color.FromArgb(220, 38, 38);
+            lblLockout.Location = new Point(44, 398);
+            lblLockout.Name = "lblLockout";
+            lblLockout.Size = new Size(392, 23);
+            lblLockout.TabIndex = 8;
+            lblLockout.Text = "Too many failed tries. Wait 30 seconds.";
+            lblLockout.TextAlign = ContentAlignment.MiddleCenter;
+            lblLockout.Visible = false;
             // 
             // lnkRegister
             // 
@@ -231,6 +247,11 @@ namespace BusTicketingSystem.Forms
             lblCardHeader.TabIndex = 0;
             lblCardHeader.Text = "Account Sign In";
             // 
+            // timerLockout
+            // 
+            timerLockout.Interval = 250;
+            timerLockout.Tick += timerLockout_Tick;
+            // 
             // LoginForm
             // 
             AcceptButton = btnSignIn;
@@ -270,5 +291,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.LinkLabel lnkRegister;
         private System.Windows.Forms.LinkLabel lnkForgotPassword;
         private System.Windows.Forms.CheckBox chkShowPassword;
+        private System.Windows.Forms.Label lblLockout;
+        private System.Windows.Forms.Timer timerLockout;
     }
 }

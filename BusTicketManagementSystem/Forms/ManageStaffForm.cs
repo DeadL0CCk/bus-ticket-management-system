@@ -3,9 +3,8 @@ using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Windows.Forms;
-using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
-using BusTicketingSystem.Security;
+using BusTicketingSystem.Services;
 
 namespace BusTicketingSystem.Forms
 {
@@ -44,6 +43,11 @@ namespace BusTicketingSystem.Forms
             txtSearch.Focus();
         }
 
+        private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
+        {
+            txtPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+        }
+
         private void btnClear_Click(object? sender, EventArgs e)
         {
             ClearForm();
@@ -54,30 +58,8 @@ namespace BusTicketingSystem.Forms
             _isLoading = true;
             try
             {
-                const string sql = @"
-                    SELECT
-                        u.user_id AS [User ID],
-                        u.full_name AS [Full Name],
-                        u.phone AS [Phone],
-                        u.email AS [Email],
-                        l.role AS [Role]
-                    FROM USERS u
-                    INNER JOIN LOGINS l ON u.user_id = l.user_id
-                    WHERE l.role = 'CounterStaff'
-                      AND (@keyword = ''
-                        OR CAST(u.user_id AS VARCHAR(20)) LIKE @pattern
-                        OR u.full_name LIKE @pattern
-                        OR u.phone LIKE @pattern
-                        OR ISNULL(u.email, '') LIKE @pattern)
-                    ORDER BY u.user_id ASC";
-
-                string keyword = txtSearch.Text.Trim();
-                var db = new DbConnection();
-                DataTable dt = db.ExecuteQuery(sql, new[]
-                {
-                    new SqlParameter("@keyword", SqlDbType.VarChar, 100) { Value = keyword },
-                    new SqlParameter("@pattern", SqlDbType.VarChar, 102) { Value = $"%{keyword}%" }
-                });
+                // Backend call: StaffService.SearchStaff runs the SELECT on USERS and LOGINS.
+                DataTable dt = StaffService.SearchStaff(txtSearch.Text);
 
                 dgvStaff.DataSource = dt;
                 DashboardHelper.StyleGrid(dgvStaff);
@@ -197,31 +179,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                string passwordHash = PasswordHasher.Hash(password);
-
-                const string insertLoginSql = @"
-                    INSERT INTO LOGINS (user_id, password_hash, role)
-                    VALUES (@userId, @passwordHash, 'CounterStaff')";
-
-                const string insertUserSql = @"
-                    INSERT INTO USERS (user_id, full_name, phone, email)
-                    VALUES (@userId, @fullName, @phone, @email)";
-
-                var db = new DbConnection();
-                db.ExecuteInTransaction((conn, transaction) =>
-                {
-                    using var loginCmd = new SqlCommand(insertLoginSql, conn, transaction);
-                    loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
-                    loginCmd.ExecuteNonQuery();
-
-                    using var userCmd = new SqlCommand(insertUserSql, conn, transaction);
-                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
-                    userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
-                    userCmd.ExecuteNonQuery();
-                });
+                // Backend call: StaffService.AddStaff hashes the password and inserts LOGINS and USERS.
+                StaffService.AddStaff(userId, fullName, phone, email, password);
 
                 MessageBox.Show($"Counter Staff '{fullName}' added successfully.", "Staff Added", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();
@@ -252,36 +211,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                string? passwordHash = string.IsNullOrWhiteSpace(password) ? null : PasswordHasher.Hash(password);
-
-                var db = new DbConnection();
-                db.ExecuteInTransaction((conn, transaction) =>
-                {
-                    const string updateUserSql = @"
-                        UPDATE USERS
-                        SET full_name = @fullName, phone = @phone, email = @email
-                        WHERE user_id = @userId";
-
-                    using var userCmd = new SqlCommand(updateUserSql, conn, transaction);
-                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
-                    userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
-                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    userCmd.ExecuteNonQuery();
-
-                    if (passwordHash is not null)
-                    {
-                        const string updateLoginSql = @"
-                            UPDATE LOGINS
-                            SET password_hash = @passwordHash
-                            WHERE user_id = @userId AND role = 'CounterStaff'";
-
-                        using var loginCmd = new SqlCommand(updateLoginSql, conn, transaction);
-                        loginCmd.Parameters.Add("@passwordHash", SqlDbType.VarChar, 100).Value = passwordHash;
-                        loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                        loginCmd.ExecuteNonQuery();
-                    }
-                });
+                // Backend call: StaffService.UpdateStaff updates USERS and, when given, the password hash in LOGINS.
+                StaffService.UpdateStaff(userId, fullName, phone, email, password);
 
                 MessageBox.Show("Staff account updated successfully.", "Staff Updated", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();
@@ -324,17 +255,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                var db = new DbConnection();
-                db.ExecuteInTransaction((conn, transaction) =>
-                {
-                    using var userCmd = new SqlCommand("DELETE FROM USERS WHERE user_id = @userId", conn, transaction);
-                    userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
-                    userCmd.ExecuteNonQuery();
-
-                    using var loginCmd = new SqlCommand("DELETE FROM LOGINS WHERE user_id = @userId AND role = 'CounterStaff'", conn, transaction);
-                    loginCmd.Parameters.Add("@userId", SqlDbType.Int).Value = _selectedStaffId;
-                    loginCmd.ExecuteNonQuery();
-                });
+                // Backend call: StaffService.DeleteStaff removes USERS and LOGINS in one transaction.
+                StaffService.DeleteStaff(_selectedStaffId);
 
                 MessageBox.Show("Counter staff deleted successfully.", "Staff Deleted", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 LoadStaff();

@@ -8,9 +8,13 @@ namespace BusTicketingSystem.Forms
     {
         private const int MinPasswordLength = 6;
 
+        private readonly LockoutHelper _lockout;
+
         public ForgotPasswordForm(int? prefillUserId = null)
         {
             InitializeComponent();
+            _lockout = new LockoutHelper(
+                "ForgotPassword", lblLockout, timerLockout, txtUserId, txtPhone, txtNewPassword, txtConfirmPassword, chkShowPassword, btnReset);
             if (prefillUserId.HasValue)
             {
                 txtUserId.Text = prefillUserId.Value.ToString();
@@ -51,9 +55,11 @@ namespace BusTicketingSystem.Forms
                         MessageBoxIcon.Warning);
                     txtPhone.Focus();
                     txtPhone.SelectAll();
+                    _lockout.RecordFailure();
                     return;
                 }
 
+                _lockout.RecordSuccess();
                 MessageBox.Show(
                     "Your password was reset successfully.\nUse the new password the next time you sign in.",
                     "Password Reset",
@@ -72,7 +78,7 @@ namespace BusTicketingSystem.Forms
             }
             finally
             {
-                btnReset.Enabled = true;
+                btnReset.Enabled = !_lockout.IsLocked;
                 Cursor = Cursors.Default;
             }
         }
@@ -80,6 +86,17 @@ namespace BusTicketingSystem.Forms
         private void btnCancel_Click(object? sender, EventArgs e)
         {
             this.Close();
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            _lockout.Stop();
+            base.OnFormClosed(e);
+        }
+
+        private void timerLockout_Tick(object? sender, EventArgs e)
+        {
+            _lockout.Tick();
         }
 
         private bool TryValidateInputs(

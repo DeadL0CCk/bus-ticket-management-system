@@ -35,6 +35,7 @@ namespace BusTicketingSystem.Forms
             pnlCard = new Panel();
             btnBackToLogin = new Button();
             btnRegister = new Button();
+            chkShowPassword = new CheckBox();
             txtPassword = new TextBox();
             lblPassword = new Label();
             txtEmail = new TextBox();
@@ -99,6 +100,7 @@ namespace BusTicketingSystem.Forms
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
             pnlCard.Controls.Add(btnBackToLogin);
             pnlCard.Controls.Add(btnRegister);
+            pnlCard.Controls.Add(chkShowPassword);
             pnlCard.Controls.Add(txtPassword);
             pnlCard.Controls.Add(lblPassword);
             pnlCard.Controls.Add(txtEmail);
@@ -110,7 +112,7 @@ namespace BusTicketingSystem.Forms
             pnlCard.Controls.Add(lblCardHeader);
             pnlCard.Location = new Point(330, 194);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(480, 482);
+            pnlCard.Size = new Size(480, 510);
             pnlCard.TabIndex = 1;
             // 
             // btnBackToLogin
@@ -122,10 +124,10 @@ namespace BusTicketingSystem.Forms
             btnBackToLogin.FlatStyle = FlatStyle.Flat;
             btnBackToLogin.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnBackToLogin.ForeColor = Color.FromArgb(51, 65, 85);
-            btnBackToLogin.Location = new Point(44, 420);
+            btnBackToLogin.Location = new Point(44, 450);
             btnBackToLogin.Name = "btnBackToLogin";
             btnBackToLogin.Size = new Size(392, 38);
-            btnBackToLogin.TabIndex = 9;
+            btnBackToLogin.TabIndex = 10;
             btnBackToLogin.Text = "Back to Login";
             btnBackToLogin.UseVisualStyleBackColor = false;
             btnBackToLogin.Click += btnBackToLogin_Click;
@@ -140,13 +142,27 @@ namespace BusTicketingSystem.Forms
             btnRegister.FlatStyle = FlatStyle.Flat;
             btnRegister.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnRegister.ForeColor = Color.White;
-            btnRegister.Location = new Point(44, 366);
+            btnRegister.Location = new Point(44, 396);
             btnRegister.Name = "btnRegister";
             btnRegister.Size = new Size(392, 44);
-            btnRegister.TabIndex = 8;
+            btnRegister.TabIndex = 9;
             btnRegister.Text = "Create Passenger Account";
             btnRegister.UseVisualStyleBackColor = false;
             btnRegister.Click += btnRegister_Click;
+            // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Cursor = Cursors.Hand;
+            chkShowPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
+            chkShowPassword.Location = new Point(44, 362);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.TabIndex = 8;
+            chkShowPassword.Text = "Show password";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // txtPassword
             // 
@@ -291,6 +307,7 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.TextBox txtEmail;
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
+        private System.Windows.Forms.CheckBox chkShowPassword;
         private System.Windows.Forms.Button btnRegister;
         private System.Windows.Forms.Button btnBackToLogin;
     }

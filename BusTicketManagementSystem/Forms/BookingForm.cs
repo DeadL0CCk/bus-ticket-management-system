@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
 using Microsoft.Data.SqlClient;
 using System.Linq;
 using System.Text;
 using System.Windows.Forms;
 using BusTicketingSystem.Controls;
-using BusTicketingSystem.Database;
 using BusTicketingSystem.Entities;
+using BusTicketingSystem.Services;
 
 namespace BusTicketingSystem.Forms
 {
@@ -131,69 +130,27 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                var db = new DbConnection();
-                const string tripSql = @"
-                    SELECT
-                        t.trip_id, t.bus_id, t.departure_time,
-                        r.origin, r.destination, r.base_fare,
-                        b.type_id, b.coach_no, b.total_seats,
-                        bt.type_name, bt.fare_multiplier
-                    FROM TRIP t
-                    INNER JOIN ROUTE r ON t.route_id = r.route_id
-                    INNER JOIN BUS b ON t.bus_id = b.bus_id
-                    INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
-                    WHERE t.trip_id = @tripId";
-
-                DataTable tripTable = db.ExecuteQuery(tripSql, new[]
-                {
-                    new SqlParameter("@tripId", SqlDbType.Int) { Value = tripId }
-                });
-
-                if (tripTable.Rows.Count == 0)
+                // Backend call: BookingService.GetTripDetails runs the SELECT on TRIP, ROUTE, BUS, and BUS_TYPE.
+                TripDetails? details = BookingService.GetTripDetails(tripId);
+                if (details is null)
                 {
                     lblSelectedTrip.Text = "Trip details could not be found.";
                     return;
                 }
 
-                DataRow tripRow = tripTable.Rows[0];
                 _selectedTripId = tripId;
-                int busId = Convert.ToInt32(tripRow["bus_id"]);
-                int typeId = Convert.ToInt32(tripRow["type_id"]);
-                string coachNo = Convert.ToString(tripRow["coach_no"]) ?? string.Empty;
-                int totalSeats = Convert.ToInt32(tripRow["total_seats"]);
-                string typeName = Convert.ToString(tripRow["type_name"]) ?? string.Empty;
-                decimal fareMultiplier = Convert.ToDecimal(tripRow["fare_multiplier"]);
-                decimal baseFare = Convert.ToDecimal(tripRow["base_fare"]);
-                string origin = Convert.ToString(tripRow["origin"]) ?? string.Empty;
-                string destination = Convert.ToString(tripRow["destination"]) ?? string.Empty;
-                _selectedDeparture = Convert.ToDateTime(tripRow["departure_time"]);
-                _selectedRouteSummary = $"{origin} -> {destination}";
-
-                _selectedBus = Bus.Create(busId, typeId, coachNo, totalSeats, typeName, fareMultiplier);
-                _computedFare = _selectedBus.CalculateFare(baseFare);
+                _selectedBus = details.Bus;
+                _computedFare = details.Fare;
+                _selectedDeparture = details.DepartureTime;
+                _selectedRouteSummary = details.RouteSummary;
 
                 lblSelectedTrip.Text = $"Trip #{tripId}: {_selectedRouteSummary} ({_selectedBus.CoachNo}, {_selectedBus.TypeName}) | {_selectedDeparture:dd MMM, hh:mm tt}";
                 UpdateSelectionSummary();
 
-                const string seatSql = @"
-                    SELECT
-                        s.seat_id,
-                        s.seat_no,
-                        CASE WHEN EXISTS (
-                            SELECT 1 FROM TICKET tk
-                            WHERE tk.trip_id = @tripId AND tk.seat_id = s.seat_id AND tk.status = 'Booked'
-                        ) THEN 1 ELSE 0 END AS is_booked
-                    FROM SEAT s
-                    WHERE s.bus_id = @busId
-                    ORDER BY s.seat_id ASC";
+                // Backend call: BookingService.GetSeats runs the SELECT on SEAT and TICKET.
+                List<Seat> seats = BookingService.GetSeats(tripId, _selectedBus.BusId);
 
-                DataTable seatTable = db.ExecuteQuery(seatSql, new[]
-                {
-                    new SqlParameter("@tripId", SqlDbType.Int) { Value = tripId },
-                    new SqlParameter("@busId", SqlDbType.Int) { Value = busId }
-                });
-
-                RenderSeatMap(busId, seatTable);
+                RenderSeatMap(seats);
             }
             catch (Exception ex)
             {
@@ -209,18 +166,8 @@ namespace BusTicketingSystem.Forms
         /// Renders fetched seats in a 1+2 layout for AC buses and a 2+2 layout for
         /// Non-AC buses.
         /// </summary>
-        private void RenderSeatMap(int busId, DataTable seatTable)
+        private void RenderSeatMap(List<Seat> seats)
         {
-            var seats = new List<Seat>(seatTable.Rows.Count);
-            foreach (DataRow seatRow in seatTable.Rows)
-            {
-                seats.Add(new Seat(
-                    Convert.ToInt32(seatRow["seat_id"]),
-                    busId,
-                    Convert.ToString(seatRow["seat_no"]) ?? string.Empty,
-                    Convert.ToInt32(seatRow["is_booked"]) == 1));
-            }
-
             bool useThreeColumns = _selectedBus is ACBus;
 
             HideDesignerSeatButtons();
@@ -354,7 +301,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                (Payment payment, List<string> ticketLines) = ExecuteBookingTransaction(
+                // Backend call: BookingService.BookSeats inserts TICKET and PAYMENT rows in one transaction.
+                (Payment payment, List<string> ticketLines) = BookingService.BookSeats(
                     passengerId,
                     issuedBy,
                     _selectedTripId,
@@ -436,19 +384,10 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                var db = new DbConnection();
-                const string lookupSql = @"
-                    SELECT u.full_name, l.role
-                    FROM USERS u
-                    INNER JOIN LOGINS l ON u.user_id = l.user_id
-                    WHERE u.user_id = @userId";
+                // Backend call: BookingService.LookupPassenger runs the SELECT on USERS and LOGINS.
+                PassengerLookupResult user = BookingService.LookupPassenger(passengerId);
 
-                DataTable dt = db.ExecuteQuery(lookupSql, new[]
-                {
-                    new SqlParameter("@userId", SqlDbType.Int) { Value = passengerId }
-                });
-
-                if (dt.Rows.Count == 0)
+                if (!user.Found)
                 {
                     MessageBox.Show(
                         $"No user found with ID {passengerId}. Please enter a registered Passenger ID.",
@@ -460,11 +399,10 @@ namespace BusTicketingSystem.Forms
                     return false;
                 }
 
-                string role = (Convert.ToString(dt.Rows[0]["role"]) ?? string.Empty).Trim();
-                if (!string.Equals(role, "Passenger", StringComparison.OrdinalIgnoreCase))
+                if (!string.Equals(user.Role, "Passenger", StringComparison.OrdinalIgnoreCase))
                 {
                     MessageBox.Show(
-                        $"User ID {passengerId} belongs to role '{role}', not Passenger.",
+                        $"User ID {passengerId} belongs to role '{user.Role}', not Passenger.",
                         "Invalid Passenger ID",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning);
@@ -473,8 +411,7 @@ namespace BusTicketingSystem.Forms
                     return false;
                 }
 
-                string fullName = Convert.ToString(dt.Rows[0]["full_name"]) ?? string.Empty;
-                passengerInfo = $"{fullName} (ID: {passengerId})";
+                passengerInfo = $"{user.FullName} (ID: {passengerId})";
                 return true;
             }
             catch (Exception ex)
@@ -482,105 +419,6 @@ namespace BusTicketingSystem.Forms
                 MessageBox.Show($"Unable to verify passenger ID:\n\n{ex.Message}", "Lookup Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
-        }
-
-        /// <summary>
-        /// Books every selected seat in one transaction: one TICKET ('Booked') and one
-        /// PAYMENT ('Paid') per seat. Any failure rolls the whole booking back.
-        /// </summary>
-        private static (Payment Payment, List<string> TicketLines) ExecuteBookingTransaction(
-            int passengerId,
-            int? issuedBy,
-            int tripId,
-            IReadOnlyList<(int SeatId, string SeatNo)> seats,
-            decimal farePerSeat,
-            string paymentMethod,
-            string passengerInfo,
-            string routeSummary,
-            string coachNo,
-            DateTime departureTime)
-        {
-            const string insertTicketSql = @"
-                INSERT INTO TICKET (passenger_id, issued_by, trip_id, seat_id, fare, status)
-                OUTPUT INSERTED.ticket_id
-                VALUES (@passengerId, @issuedBy, @tripId, @seatId, @fare, 'Booked')";
-
-            const string insertPaymentSql = @"
-                INSERT INTO PAYMENT (ticket_id, amount, method, status)
-                OUTPUT INSERTED.payment_id, INSERTED.paid_at
-                VALUES (@ticketId, @amount, @method, 'Paid')";
-
-            var db = new DbConnection();
-            var ticketLines = new List<string>();
-            int firstTicketId = 0;
-            int firstPaymentId = 0;
-            DateTime firstPaidAt = DateTime.Now;
-
-            db.ExecuteInTransaction((conn, transaction) =>
-            {
-                foreach ((int seatId, string seatNo) in seats)
-                {
-                    int ticketId;
-                    using (var ticketCmd = new SqlCommand(insertTicketSql, conn, transaction))
-                    {
-                        ticketCmd.Parameters.Add("@passengerId", SqlDbType.Int).Value = passengerId;
-                        ticketCmd.Parameters.Add("@issuedBy", SqlDbType.Int).Value = (object?)issuedBy ?? DBNull.Value;
-                        ticketCmd.Parameters.Add("@tripId", SqlDbType.Int).Value = tripId;
-                        ticketCmd.Parameters.Add("@seatId", SqlDbType.Int).Value = seatId;
-                        SqlParameter fareParam = ticketCmd.Parameters.Add("@fare", SqlDbType.Decimal);
-                        fareParam.Precision = 10;
-                        fareParam.Scale = 2;
-                        fareParam.Value = farePerSeat;
-
-                        ticketId = Convert.ToInt32(ticketCmd.ExecuteScalar());
-                    }
-
-                    int paymentId;
-                    DateTime paidAt;
-                    using (var paymentCmd = new SqlCommand(insertPaymentSql, conn, transaction))
-                    {
-                        paymentCmd.Parameters.Add("@ticketId", SqlDbType.Int).Value = ticketId;
-                        SqlParameter amountParam = paymentCmd.Parameters.Add("@amount", SqlDbType.Decimal);
-                        amountParam.Precision = 10;
-                        amountParam.Scale = 2;
-                        amountParam.Value = farePerSeat;
-                        paymentCmd.Parameters.Add("@method", SqlDbType.VarChar, 20).Value = paymentMethod;
-
-                        using SqlDataReader reader = paymentCmd.ExecuteReader();
-                        if (!reader.Read())
-                        {
-                            throw new InvalidOperationException("Payment record could not be created.");
-                        }
-
-                        paymentId = Convert.ToInt32(reader["payment_id"]);
-                        paidAt = Convert.ToDateTime(reader["paid_at"]);
-                    }
-
-                    if (ticketLines.Count == 0)
-                    {
-                        firstTicketId = ticketId;
-                        firstPaymentId = paymentId;
-                        firstPaidAt = paidAt;
-                    }
-
-                    ticketLines.Add($"Ticket #{ticketId} | Seat {seatNo} | BDT {farePerSeat:N2} | Payment #{paymentId}");
-                }
-            });
-
-            var payment = new Payment(
-                firstPaymentId,
-                firstTicketId,
-                seats.Count * farePerSeat,
-                paymentMethod,
-                "Paid",
-                firstPaidAt,
-                passengerInfo,
-                routeSummary,
-                coachNo,
-                string.Join(", ", seats.Select(s => s.SeatNo)),
-                departureTime);
-
-            return (payment, ticketLines);
         }
 
     }

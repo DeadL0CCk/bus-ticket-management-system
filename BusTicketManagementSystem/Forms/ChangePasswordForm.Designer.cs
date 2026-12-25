@@ -35,6 +35,7 @@ namespace BusTicketingSystem.Forms
             pnlCard = new Panel();
             btnCancel = new Button();
             btnUpdate = new Button();
+            chkShowPassword = new CheckBox();
             txtConfirmPassword = new TextBox();
             lblConfirmPassword = new Label();
             lblUserInfo = new Label();
@@ -97,6 +98,7 @@ namespace BusTicketingSystem.Forms
             pnlCard.BorderStyle = BorderStyle.FixedSingle;
             pnlCard.Controls.Add(btnCancel);
             pnlCard.Controls.Add(btnUpdate);
+            pnlCard.Controls.Add(chkShowPassword);
             pnlCard.Controls.Add(txtConfirmPassword);
             pnlCard.Controls.Add(lblConfirmPassword);
             pnlCard.Controls.Add(lblUserInfo);
@@ -104,9 +106,9 @@ namespace BusTicketingSystem.Forms
             pnlCard.Controls.Add(lblNewPassword);
             pnlCard.Controls.Add(txtCurrentPassword);
             pnlCard.Controls.Add(lblCurrentPassword);
-            pnlCard.Location = new Point(60, 140);
+            pnlCard.Location = new Point(60, 130);
             pnlCard.Name = "pnlCard";
-            pnlCard.Size = new Size(480, 430);
+            pnlCard.Size = new Size(480, 450);
             pnlCard.TabIndex = 1;
             // 
             // btnCancel
@@ -118,10 +120,10 @@ namespace BusTicketingSystem.Forms
             btnCancel.FlatStyle = FlatStyle.Flat;
             btnCancel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnCancel.ForeColor = Color.FromArgb(51, 65, 85);
-            btnCancel.Location = new Point(44, 370);
+            btnCancel.Location = new Point(44, 390);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(392, 38);
-            btnCancel.TabIndex = 8;
+            btnCancel.TabIndex = 9;
             btnCancel.Text = "Cancel";
             btnCancel.UseVisualStyleBackColor = false;
             btnCancel.Click += btnCancel_Click;
@@ -136,13 +138,27 @@ namespace BusTicketingSystem.Forms
             btnUpdate.FlatStyle = FlatStyle.Flat;
             btnUpdate.Font = new Font("Segoe UI", 10.5F, FontStyle.Bold, GraphicsUnit.Point, 0);
             btnUpdate.ForeColor = Color.White;
-            btnUpdate.Location = new Point(44, 316);
+            btnUpdate.Location = new Point(44, 336);
             btnUpdate.Name = "btnUpdate";
             btnUpdate.Size = new Size(392, 44);
-            btnUpdate.TabIndex = 7;
+            btnUpdate.TabIndex = 8;
             btnUpdate.Text = "Update Password";
             btnUpdate.UseVisualStyleBackColor = false;
             btnUpdate.Click += btnUpdate_Click;
+            // 
+            // chkShowPassword
+            // 
+            chkShowPassword.AutoSize = true;
+            chkShowPassword.Cursor = Cursors.Hand;
+            chkShowPassword.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
+            chkShowPassword.Location = new Point(44, 302);
+            chkShowPassword.Name = "chkShowPassword";
+            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.TabIndex = 7;
+            chkShowPassword.Text = "Show password";
+            chkShowPassword.UseVisualStyleBackColor = true;
+            chkShowPassword.CheckedChanged += chkShowPassword_CheckedChanged;
             // 
             // txtConfirmPassword
             // 
@@ -234,7 +250,7 @@ namespace BusTicketingSystem.Forms
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(241, 245, 249);
             CancelButton = btnCancel;
-            ClientSize = new Size(600, 600);
+            ClientSize = new Size(600, 620);
             Controls.Add(pnlCard);
             Controls.Add(pnlHeader);
             Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
@@ -267,5 +283,6 @@ namespace BusTicketingSystem.Forms
         private System.Windows.Forms.TextBox txtConfirmPassword;
         private System.Windows.Forms.Button btnUpdate;
         private System.Windows.Forms.Button btnCancel;
+        private System.Windows.Forms.CheckBox chkShowPassword;
     }
 }

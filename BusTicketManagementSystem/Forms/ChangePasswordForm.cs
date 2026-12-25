@@ -17,6 +17,12 @@ namespace BusTicketingSystem.Forms
             lblUserInfo.Text = $"ID: {_user.UserId}  |  {_user.Role}  |  {_user.FullName}";
         }
 
+        private void chkShowPassword_CheckedChanged(object? sender, EventArgs e)
+        {
+            txtNewPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+            txtConfirmPassword.UseSystemPasswordChar = !chkShowPassword.Checked;
+        }
+
         private void btnUpdate_Click(object? sender, EventArgs e)
         {
             string currentPassword = txtCurrentPassword.Text;

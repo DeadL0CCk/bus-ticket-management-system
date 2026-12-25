@@ -5,7 +5,8 @@ A Windows desktop application for managing bus ticket sales. It is built with C#
 ## Features
 
 - Login with role-based dashboards: Admin, Counter Staff, and Passenger.
-- Show password checkbox on the Sign In screen.
+- Show password checkbox on the Sign In, Register, Forgot Password, Change Password, and Manage Staff forms.
+- Lockout after 5 failed tries on the Sign In and Forgot Password forms. The form pauses for 30 seconds and shows a countdown.
 - Forgot Password link on the Sign In screen. The user enters the User ID and the phone number on the account, then sets a new password of at least 6 characters.
 - Passenger self-registration with a system-assigned User ID.
 - Change password screen for every signed-in user. It asks for the current password and a new password of at least 6 characters.
