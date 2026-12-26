@@ -195,6 +195,7 @@ namespace BusTicketingSystem.Forms
             txtEmail.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtEmail.ForeColor = Color.FromArgb(15, 23, 42);
             txtEmail.Location = new Point(44, 240);
+            txtEmail.MaxLength = 60;
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "name@example.com (optional)";
             txtEmail.Size = new Size(392, 40);
@@ -218,6 +219,7 @@ namespace BusTicketingSystem.Forms
             txtPhone.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPhone.ForeColor = Color.FromArgb(15, 23, 42);
             txtPhone.Location = new Point(44, 166);
+            txtPhone.MaxLength = 20;
             txtPhone.Name = "txtPhone";
             txtPhone.PlaceholderText = "e.g. 017XXXXXXXX";
             txtPhone.Size = new Size(392, 40);
@@ -241,6 +243,7 @@ namespace BusTicketingSystem.Forms
             txtFullName.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtFullName.ForeColor = Color.FromArgb(15, 23, 42);
             txtFullName.Location = new Point(44, 92);
+            txtFullName.MaxLength = 60;
             txtFullName.Name = "txtFullName";
             txtFullName.PlaceholderText = "Enter your full name";
             txtFullName.Size = new Size(392, 40);

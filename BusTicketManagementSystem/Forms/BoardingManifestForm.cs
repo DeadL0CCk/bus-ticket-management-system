@@ -81,7 +81,8 @@ namespace BusTicketingSystem.Forms
 
             try
             {
-                DashboardHelper.LoadTrips(_currentUser, txtSearch.Text, dgvTrips);
+                // Boarding staff may still need past trips, so show every trip here.
+                DashboardHelper.LoadTrips(_currentUser, txtSearch.Text, dgvTrips, futureOnly: false);
                 DashboardHelper.HideColumnIfPresent(dgvTrips, "Arrival");
                 DashboardHelper.SetColumnWeights(dgvTrips,
                     ("Trip ID", 48f),

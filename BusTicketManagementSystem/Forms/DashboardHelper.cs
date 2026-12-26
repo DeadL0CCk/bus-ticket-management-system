@@ -14,11 +14,11 @@ namespace BusTicketingSystem.Forms
             return $"Signed in as {user.FullName}  |  Role: {user.Role}  |  ID: {user.UserId}";
         }
 
-        public static void LoadTrips(User user, string? searchKeyword, DataGridView grid, Label? resultLabel = null)
+        public static void LoadTrips(User user, string? searchKeyword, DataGridView grid, Label? resultLabel = null, bool futureOnly = true)
         {
             try
             {
-                DataTable trips = user.SearchTrips(searchKeyword);
+                DataTable trips = user.SearchTrips(searchKeyword, futureOnly);
                 grid.DataSource = trips;
                 StyleGrid(grid);
 

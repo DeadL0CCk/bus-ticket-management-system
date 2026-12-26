@@ -233,6 +233,7 @@ namespace BusTicketingSystem.Forms
             txtBusSearch.BorderStyle = BorderStyle.FixedSingle;
             txtBusSearch.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtBusSearch.Location = new Point(12, 12);
+            txtBusSearch.MaxLength = 100;
             txtBusSearch.Name = "txtBusSearch";
             txtBusSearch.PlaceholderText = "Search buses by coach number or bus type...";
             txtBusSearch.Size = new Size(454, 35);
@@ -329,6 +330,7 @@ namespace BusTicketingSystem.Forms
             txtTotalSeats.BorderStyle = BorderStyle.FixedSingle;
             txtTotalSeats.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtTotalSeats.Location = new Point(20, 216);
+            txtTotalSeats.MaxLength = 3;
             txtTotalSeats.Name = "txtTotalSeats";
             txtTotalSeats.PlaceholderText = "e.g. 12, 24, 36";
             txtTotalSeats.Size = new Size(276, 35);
@@ -351,6 +353,7 @@ namespace BusTicketingSystem.Forms
             txtCoachNo.BorderStyle = BorderStyle.FixedSingle;
             txtCoachNo.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtCoachNo.Location = new Point(20, 150);
+            txtCoachNo.MaxLength = 20;
             txtCoachNo.Name = "txtCoachNo";
             txtCoachNo.PlaceholderText = "e.g. DH-AC-105";
             txtCoachNo.Size = new Size(276, 35);
@@ -485,6 +488,7 @@ namespace BusTicketingSystem.Forms
             txtRouteSearch.BorderStyle = BorderStyle.FixedSingle;
             txtRouteSearch.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtRouteSearch.Location = new Point(12, 12);
+            txtRouteSearch.MaxLength = 100;
             txtRouteSearch.Name = "txtRouteSearch";
             txtRouteSearch.PlaceholderText = "Search routes by origin or destination...";
             txtRouteSearch.Size = new Size(454, 35);
@@ -583,6 +587,7 @@ namespace BusTicketingSystem.Forms
             txtBaseFare.BorderStyle = BorderStyle.FixedSingle;
             txtBaseFare.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtBaseFare.Location = new Point(20, 270);
+            txtBaseFare.MaxLength = 9;
             txtBaseFare.Name = "txtBaseFare";
             txtBaseFare.PlaceholderText = "e.g. 800";
             txtBaseFare.Size = new Size(276, 35);
@@ -605,6 +610,7 @@ namespace BusTicketingSystem.Forms
             txtDistanceKm.BorderStyle = BorderStyle.FixedSingle;
             txtDistanceKm.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtDistanceKm.Location = new Point(20, 208);
+            txtDistanceKm.MaxLength = 7;
             txtDistanceKm.Name = "txtDistanceKm";
             txtDistanceKm.PlaceholderText = "e.g. 250";
             txtDistanceKm.Size = new Size(276, 35);
@@ -627,6 +633,7 @@ namespace BusTicketingSystem.Forms
             txtDestination.BorderStyle = BorderStyle.FixedSingle;
             txtDestination.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtDestination.Location = new Point(20, 146);
+            txtDestination.MaxLength = 50;
             txtDestination.Name = "txtDestination";
             txtDestination.PlaceholderText = "e.g. Chattogram";
             txtDestination.Size = new Size(276, 35);
@@ -649,6 +656,7 @@ namespace BusTicketingSystem.Forms
             txtOrigin.BorderStyle = BorderStyle.FixedSingle;
             txtOrigin.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtOrigin.Location = new Point(20, 84);
+            txtOrigin.MaxLength = 50;
             txtOrigin.Name = "txtOrigin";
             txtOrigin.PlaceholderText = "e.g. Dhaka";
             txtOrigin.Size = new Size(276, 35);

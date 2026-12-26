@@ -220,6 +220,7 @@ namespace BusTicketingSystem.Forms
             txtUserId.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtUserId.ForeColor = Color.FromArgb(15, 23, 42);
             txtUserId.Location = new Point(44, 102);
+            txtUserId.MaxLength = 10;
             txtUserId.Name = "txtUserId";
             txtUserId.PlaceholderText = "Enter numeric User ID (e.g. 1001)";
             txtUserId.Size = new Size(392, 37);

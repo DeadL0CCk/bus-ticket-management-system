@@ -235,6 +235,7 @@ namespace BusTicketingSystem.Forms
             txtPhone.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPhone.ForeColor = Color.FromArgb(15, 23, 42);
             txtPhone.Location = new Point(44, 168);
+            txtPhone.MaxLength = 20;
             txtPhone.Name = "txtPhone";
             txtPhone.PlaceholderText = "Phone number on your account";
             txtPhone.Size = new Size(392, 37);
@@ -258,6 +259,7 @@ namespace BusTicketingSystem.Forms
             txtUserId.Font = new Font("Segoe UI", 11F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtUserId.ForeColor = Color.FromArgb(15, 23, 42);
             txtUserId.Location = new Point(44, 88);
+            txtUserId.MaxLength = 10;
             txtUserId.Name = "txtUserId";
             txtUserId.PlaceholderText = "Enter your numeric User ID";
             txtUserId.Size = new Size(392, 37);

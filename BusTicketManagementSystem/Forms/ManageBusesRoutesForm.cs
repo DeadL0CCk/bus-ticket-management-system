@@ -10,6 +10,8 @@ namespace BusTicketingSystem.Forms
 {
     public partial class ManageBusesRoutesForm : Form
     {
+        private const int MaxSeats = 100;
+
         private readonly User _currentUser;
         private bool _isLoadingBuses;
         private bool _isLoadingRoutes;
@@ -173,9 +175,9 @@ namespace BusTicketingSystem.Forms
                 return false;
             }
 
-            if (!int.TryParse(txtTotalSeats.Text.Trim(), out totalSeats) || totalSeats <= 0)
+            if (!int.TryParse(txtTotalSeats.Text.Trim(), out totalSeats) || totalSeats <= 0 || totalSeats > MaxSeats)
             {
-                MessageBox.Show("Total Seats must be a positive integer.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show($"Total Seats must be a whole number from 1 to {MaxSeats}.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtTotalSeats.Focus();
                 txtTotalSeats.SelectAll();
                 return false;
@@ -190,13 +192,40 @@ namespace BusTicketingSystem.Forms
             if (cmbBusType.SelectedItem is DataRowView row)
             {
                 string typeName = Convert.ToString(row["type_name"]) ?? string.Empty;
-                if (string.Equals(typeName.Trim(), "AC", StringComparison.OrdinalIgnoreCase))
-                {
-                    return 3;
-                }
+                return GetSeatsPerRow(typeName);
             }
 
             return 4;
+        }
+
+        private static int GetSeatsPerRow(string typeName)
+        {
+            return string.Equals(typeName.Trim(), "AC", StringComparison.OrdinalIgnoreCase) ? 3 : 4;
+        }
+
+        /// <summary>
+        /// Inserts seat rows starting at startIndex. Used by AddBus and UpdateBus.
+        /// </summary>
+        private static void InsertSeats(
+            SqlConnection conn,
+            SqlTransaction transaction,
+            int busId,
+            IReadOnlyList<string> seatLabels,
+            int startIndex)
+        {
+            const string insertSeatSql = @"
+                INSERT INTO SEAT (bus_id, seat_no)
+                VALUES (@busId, @seatNo)";
+
+            using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
+            seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = busId;
+            SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 5);
+
+            for (int i = startIndex; i < seatLabels.Count; i++)
+            {
+                seatNoParam.Value = seatLabels[i];
+                seatCmd.ExecuteNonQuery();
+            }
         }
 
         /// <summary>
@@ -232,10 +261,6 @@ namespace BusTicketingSystem.Forms
                     OUTPUT INSERTED.bus_id
                     VALUES (@typeId, @coachNo, @totalSeats)";
 
-                const string insertSeatSql = @"
-                    INSERT INTO SEAT (bus_id, seat_no)
-                    VALUES (@busId, @seatNo)";
-
                 var db = new DbConnection();
                 int seatsPerRow = GetSeatsPerRow();
                 db.ExecuteInTransaction((conn, transaction) =>
@@ -244,21 +269,13 @@ namespace BusTicketingSystem.Forms
                     using (var busCmd = new SqlCommand(insertBusSql, conn, transaction))
                     {
                         busCmd.Parameters.Add("@typeId", SqlDbType.Int).Value = typeId;
-                        busCmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 50).Value = coachNo;
+                        busCmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 20).Value = coachNo;
                         busCmd.Parameters.Add("@totalSeats", SqlDbType.Int).Value = totalSeats;
                         newBusId = Convert.ToInt32(busCmd.ExecuteScalar());
                     }
 
                     IReadOnlyList<string> seatLabels = GenerateSeatLabels(totalSeats, seatsPerRow);
-                    using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
-                    seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = newBusId;
-                    SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
-
-                    foreach (string label in seatLabels)
-                    {
-                        seatNoParam.Value = label;
-                        seatCmd.ExecuteNonQuery();
-                    }
+                    InsertSeats(conn, transaction, newBusId, seatLabels, 0);
                 });
 
                 MessageBox.Show(
@@ -294,20 +311,57 @@ namespace BusTicketingSystem.Forms
             }
 
             int currentTotalSeats;
+            string currentTypeName;
+            int ticketCount;
             try
             {
                 var db = new DbConnection();
-                object? currentSeats = db.ExecuteScalar(
-                    "SELECT total_seats FROM BUS WHERE bus_id = @busId",
-                    new[] { new SqlParameter("@busId", SqlDbType.Int) { Value = _selectedBusId } });
+                const string infoSql = @"
+                    SELECT
+                        b.total_seats,
+                        bt.type_name,
+                        (SELECT COUNT(*)
+                         FROM TICKET tk
+                         INNER JOIN TRIP t ON tk.trip_id = t.trip_id
+                         WHERE t.bus_id = b.bus_id) AS ticket_count
+                    FROM BUS b
+                    INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
+                    WHERE b.bus_id = @busId";
 
-                currentTotalSeats = currentSeats == null || currentSeats == DBNull.Value
-                    ? 0
-                    : Convert.ToInt32(currentSeats);
+                DataTable info = db.ExecuteQuery(infoSql, new[]
+                {
+                    new SqlParameter("@busId", SqlDbType.Int) { Value = _selectedBusId }
+                });
+
+                if (info.Rows.Count == 0)
+                {
+                    MessageBox.Show("The selected bus was not found. The list will be refreshed.", "Update Bus Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadBuses();
+                    ClearBusForm();
+                    return;
+                }
+
+                currentTotalSeats = Convert.ToInt32(info.Rows[0]["total_seats"]);
+                currentTypeName = Convert.ToString(info.Rows[0]["type_name"]) ?? string.Empty;
+                ticketCount = Convert.ToInt32(info.Rows[0]["ticket_count"]);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Failed to read the current seat count:\n\n{ex.Message}", "Update Bus Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show($"Failed to read the current bus details:\n\n{ex.Message}", "Update Bus Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            int seatsPerRow = GetSeatsPerRow();
+            bool seatLayoutChanged = GetSeatsPerRow(currentTypeName) != seatsPerRow;
+
+            if (seatLayoutChanged && ticketCount > 0)
+            {
+                MessageBox.Show(
+                    "This bus cannot change its bus type because tickets have already been issued for its trips.\n\nThe new seat layout would not match the seat numbers on the sold tickets.",
+                    "Validation Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                cmbBusType.Focus();
                 return;
             }
 
@@ -326,7 +380,6 @@ namespace BusTicketingSystem.Forms
             try
             {
                 var db = new DbConnection();
-                int seatsPerRow = GetSeatsPerRow();
                 db.ExecuteInTransaction((conn, transaction) =>
                 {
                     const string updateBusSql = @"
@@ -334,29 +387,32 @@ namespace BusTicketingSystem.Forms
                         SET type_id = @typeId, coach_no = @coachNo, total_seats = @totalSeats
                         WHERE bus_id = @busId";
 
-                    using var cmd = new SqlCommand(updateBusSql, conn, transaction);
-                    cmd.Parameters.Add("@typeId", SqlDbType.Int).Value = typeId;
-                    cmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 50).Value = coachNo;
-                    cmd.Parameters.Add("@totalSeats", SqlDbType.Int).Value = totalSeats;
-                    cmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                    cmd.ExecuteNonQuery();
+                    using (var cmd = new SqlCommand(updateBusSql, conn, transaction))
+                    {
+                        cmd.Parameters.Add("@typeId", SqlDbType.Int).Value = typeId;
+                        cmd.Parameters.Add("@coachNo", SqlDbType.VarChar, 20).Value = coachNo;
+                        cmd.Parameters.Add("@totalSeats", SqlDbType.Int).Value = totalSeats;
+                        cmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
+                        cmd.ExecuteNonQuery();
+                    }
 
-                    if (totalSeats > currentTotalSeats)
+                    if (seatLayoutChanged)
+                    {
+                        // The bus type changed the seat layout, and no tickets use these seats.
+                        // Rebuild all seats so the seat names match the new layout.
+                        using (var deleteCmd = new SqlCommand("DELETE FROM SEAT WHERE bus_id = @busId", conn, transaction))
+                        {
+                            deleteCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
+                            deleteCmd.ExecuteNonQuery();
+                        }
+
+                        IReadOnlyList<string> newLabels = GenerateSeatLabels(totalSeats, seatsPerRow);
+                        InsertSeats(conn, transaction, _selectedBusId, newLabels, 0);
+                    }
+                    else if (totalSeats > currentTotalSeats)
                     {
                         IReadOnlyList<string> allLabels = GenerateSeatLabels(totalSeats, seatsPerRow);
-                        const string insertSeatSql = @"
-                            INSERT INTO SEAT (bus_id, seat_no)
-                            VALUES (@busId, @seatNo)";
-
-                        using var seatCmd = new SqlCommand(insertSeatSql, conn, transaction);
-                        seatCmd.Parameters.Add("@busId", SqlDbType.Int).Value = _selectedBusId;
-                        SqlParameter seatNoParam = seatCmd.Parameters.Add("@seatNo", SqlDbType.VarChar, 10);
-
-                        for (int i = currentTotalSeats; i < allLabels.Count; i++)
-                        {
-                            seatNoParam.Value = allLabels[i];
-                            seatCmd.ExecuteNonQuery();
-                        }
+                        InsertSeats(conn, transaction, _selectedBusId, allLabels, currentTotalSeats);
                     }
                 });
 
@@ -367,6 +423,14 @@ namespace BusTicketingSystem.Forms
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
                 MessageBox.Show($"Coach number '{coachNo}' already exists.", "Duplicate Coach", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                MessageBox.Show(
+                    "This bus cannot change its bus type because tickets have already been issued for its trips.",
+                    "Cannot Update Bus",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
             catch (Exception ex)
             {
@@ -545,17 +609,17 @@ namespace BusTicketingSystem.Forms
                 return false;
             }
 
-            if (!decimal.TryParse(txtDistanceKm.Text.Trim(), out distanceKm) || distanceKm <= 0m)
+            if (!decimal.TryParse(txtDistanceKm.Text.Trim(), out distanceKm) || distanceKm <= 0m || distanceKm > 9999.99m)
             {
-                MessageBox.Show("Distance (km) must be a positive number.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Distance (km) must be a number from 0.01 to 9999.99.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtDistanceKm.Focus();
                 txtDistanceKm.SelectAll();
                 return false;
             }
 
-            if (!decimal.TryParse(txtBaseFare.Text.Trim(), out baseFare) || baseFare <= 0m)
+            if (!decimal.TryParse(txtBaseFare.Text.Trim(), out baseFare) || baseFare <= 0m || baseFare > 999999.99m)
             {
-                MessageBox.Show("Base Fare must be a positive amount.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Base Fare must be an amount from 0.01 to 999999.99.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 txtBaseFare.Focus();
                 txtBaseFare.SelectAll();
                 return false;
@@ -677,8 +741,8 @@ namespace BusTicketingSystem.Forms
         {
             var list = new List<SqlParameter>
             {
-                new SqlParameter("@origin", SqlDbType.VarChar, 100) { Value = origin },
-                new SqlParameter("@destination", SqlDbType.VarChar, 100) { Value = destination },
+                new SqlParameter("@origin", SqlDbType.VarChar, 50) { Value = origin },
+                new SqlParameter("@destination", SqlDbType.VarChar, 50) { Value = destination },
                 new SqlParameter("@distanceKm", SqlDbType.Decimal) { Precision = 10, Scale = 2, Value = distanceKm },
                 new SqlParameter("@baseFare", SqlDbType.Decimal) { Precision = 10, Scale = 2, Value = baseFare }
             };

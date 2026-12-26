@@ -1,13 +1,12 @@
 using System;
 using System.Windows.Forms;
 using BusTicketingSystem.Entities;
+using BusTicketingSystem.Security;
 
 namespace BusTicketingSystem.Forms
 {
     public partial class ChangePasswordForm : Form
     {
-        private const int MinPasswordLength = 6;
-
         private readonly User _user;
 
         public ChangePasswordForm(User user)
@@ -95,9 +94,9 @@ namespace BusTicketingSystem.Forms
                 return false;
             }
 
-            if (newPassword.Length < MinPasswordLength)
+            if (newPassword.Length < PasswordHasher.MinLength)
             {
-                ShowValidationError($"The new password must be at least {MinPasswordLength} characters long.", txtNewPassword);
+                ShowValidationError($"The new password must be at least {PasswordHasher.MinLength} characters long.", txtNewPassword);
                 return false;
             }
 

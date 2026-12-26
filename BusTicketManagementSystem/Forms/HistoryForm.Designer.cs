@@ -197,6 +197,7 @@ namespace BusTicketingSystem.Forms
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
             txtSearch.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtSearch.Location = new Point(14, 9);
+            txtSearch.MaxLength = 100;
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Search by Ticket ID, passenger name/ID, route, coach, seat, or status...";
             txtSearch.Size = new Size(768, 35);

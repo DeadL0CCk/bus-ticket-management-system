@@ -214,6 +214,7 @@ namespace BusTicketingSystem.Forms
             txtPassengerId.BorderStyle = BorderStyle.FixedSingle;
             txtPassengerId.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPassengerId.Location = new Point(19, 517);
+            txtPassengerId.MaxLength = 10;
             txtPassengerId.Name = "txtPassengerId";
             txtPassengerId.PlaceholderText = "Enter Passenger User ID (e.g. 3001)";
             txtPassengerId.Size = new Size(360, 35);
@@ -667,6 +668,7 @@ namespace BusTicketingSystem.Forms
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
             txtSearch.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtSearch.Location = new Point(8, 8);
+            txtSearch.MaxLength = 100;
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Search origin, destination, coach, bus type, or Trip ID...";
             txtSearch.Size = new Size(453, 35);

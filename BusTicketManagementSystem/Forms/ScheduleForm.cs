@@ -275,6 +275,46 @@ namespace BusTicketingSystem.Forms
 
             try
             {
+                (int currentBusId, DateTime currentDeparture, int ticketCount)? state = GetTripState(_selectedTripId);
+                if (state == null)
+                {
+                    MessageBox.Show("The selected trip no longer exists. The list will be refreshed.", "Update Trip Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    LoadTrips();
+                    ClearForm();
+                    return;
+                }
+
+                if (busId != state.Value.currentBusId && state.Value.ticketCount > 0)
+                {
+                    MessageBox.Show(
+                        "This trip cannot change its bus because tickets have already been issued for it.\n\nThe seat numbers on the sold tickets belong to the current bus.",
+                        "Cannot Update Trip",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    cmbBus.Focus();
+                    return;
+                }
+
+                DateTime now = DateTime.Now;
+                if (state.Value.currentDeparture > now && departure <= now)
+                {
+                    MessageBox.Show(
+                        "A trip that has not departed yet cannot be moved to a past time. Choose a departure time in the future.",
+                        "Validation Error",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                    dtpDeparture.Focus();
+                    return;
+                }
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Failed to check the trip before update:\n\n{ex.Message}", "Update Trip Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            try
+            {
                 var db = new DbConnection();
                 const string sql = @"
                     UPDATE TRIP
@@ -338,6 +378,38 @@ namespace BusTicketingSystem.Forms
             {
                 MessageBox.Show($"Failed to delete trip:\n\n{ex.Message}", "Delete Trip Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        /// <summary>
+        /// Returns the current bus, departure time, and number of tickets of a trip.
+        /// Returns null if the trip no longer exists.
+        /// </summary>
+        private static (int BusId, DateTime Departure, int TicketCount)? GetTripState(int tripId)
+        {
+            const string sql = @"
+                SELECT
+                    t.bus_id,
+                    t.departure_time,
+                    (SELECT COUNT(*) FROM TICKET tk WHERE tk.trip_id = t.trip_id) AS ticket_count
+                FROM TRIP t
+                WHERE t.trip_id = @tripId";
+
+            var db = new DbConnection();
+            DataTable dt = db.ExecuteQuery(sql, new[]
+            {
+                new SqlParameter("@tripId", SqlDbType.Int) { Value = tripId }
+            });
+
+            if (dt.Rows.Count == 0)
+            {
+                return null;
+            }
+
+            DataRow row = dt.Rows[0];
+            return (
+                Convert.ToInt32(row["bus_id"]),
+                Convert.ToDateTime(row["departure_time"]),
+                Convert.ToInt32(row["ticket_count"]));
         }
 
         private static SqlParameter[] BuildTripParameters(

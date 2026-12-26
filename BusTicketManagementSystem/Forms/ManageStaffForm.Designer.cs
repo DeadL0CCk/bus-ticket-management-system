@@ -261,6 +261,7 @@ namespace BusTicketingSystem.Forms
             txtEmail.BorderStyle = BorderStyle.FixedSingle;
             txtEmail.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtEmail.Location = new Point(22, 262);
+            txtEmail.MaxLength = 60;
             txtEmail.Name = "txtEmail";
             txtEmail.PlaceholderText = "staff@busapp.com (optional)";
             txtEmail.Size = new Size(294, 35);
@@ -283,6 +284,7 @@ namespace BusTicketingSystem.Forms
             txtPhone.BorderStyle = BorderStyle.FixedSingle;
             txtPhone.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtPhone.Location = new Point(22, 202);
+            txtPhone.MaxLength = 20;
             txtPhone.Name = "txtPhone";
             txtPhone.PlaceholderText = "e.g. 017XXXXXXXX";
             txtPhone.Size = new Size(294, 35);
@@ -305,6 +307,7 @@ namespace BusTicketingSystem.Forms
             txtFullName.BorderStyle = BorderStyle.FixedSingle;
             txtFullName.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtFullName.Location = new Point(22, 142);
+            txtFullName.MaxLength = 60;
             txtFullName.Name = "txtFullName";
             txtFullName.PlaceholderText = "Enter full name";
             txtFullName.Size = new Size(294, 35);
@@ -438,6 +441,7 @@ namespace BusTicketingSystem.Forms
             txtSearch.BorderStyle = BorderStyle.FixedSingle;
             txtSearch.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txtSearch.Location = new Point(12, 12);
+            txtSearch.MaxLength = 100;
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Search counter staff by ID, name, phone, or email...";
             txtSearch.Size = new Size(454, 35);

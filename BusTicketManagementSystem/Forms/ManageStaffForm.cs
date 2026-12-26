@@ -184,6 +184,13 @@ namespace BusTicketingSystem.Forms
                 return false;
             }
 
+            if (!string.IsNullOrWhiteSpace(password) && password.Length < PasswordHasher.MinLength)
+            {
+                MessageBox.Show($"The password must be at least {PasswordHasher.MinLength} characters long.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPassword.Focus();
+                return false;
+            }
+
             return true;
         }
 
@@ -222,9 +229,9 @@ namespace BusTicketingSystem.Forms
 
                     using var userCmd = new SqlCommand(insertUserSql, conn, transaction);
                     userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
-                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
+                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 60).Value = fullName;
                     userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
+                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 60).Value = (object?)email ?? DBNull.Value;
                     userCmd.ExecuteNonQuery();
                 });
 
@@ -268,9 +275,9 @@ namespace BusTicketingSystem.Forms
                         WHERE user_id = @userId";
 
                     using var userCmd = new SqlCommand(updateUserSql, conn, transaction);
-                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 100).Value = fullName;
+                    userCmd.Parameters.Add("@fullName", SqlDbType.VarChar, 60).Value = fullName;
                     userCmd.Parameters.Add("@phone", SqlDbType.VarChar, 20).Value = phone;
-                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = (object?)email ?? DBNull.Value;
+                    userCmd.Parameters.Add("@email", SqlDbType.VarChar, 60).Value = (object?)email ?? DBNull.Value;
                     userCmd.Parameters.Add("@userId", SqlDbType.Int).Value = userId;
                     userCmd.ExecuteNonQuery();
 

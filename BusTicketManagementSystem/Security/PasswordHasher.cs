@@ -9,6 +9,11 @@ namespace BusTicketingSystem.Security
     /// </summary>
     public static class PasswordHasher
     {
+        /// <summary>
+        /// Minimum password length shared by all forms (Register, Change Password, Forgot Password, Manage Staff).
+        /// </summary>
+        public const int MinLength = 6;
+
         private const string Scheme = "PBKDF2-SHA256";
         private const int Iterations = 600_000;
         private const int SaltSize = 16;

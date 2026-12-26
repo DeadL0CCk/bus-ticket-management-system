@@ -39,8 +39,9 @@ namespace BusTicketingSystem.Entities
         /// <summary>
         /// Searches scheduled trips across Trip ID, route origin/destination, coach number, bus type, and departure date.
         /// Pass null or whitespace to return all trips.
+        /// Pass futureOnly = true to return only trips that have not departed yet.
         /// </summary>
-        public DataTable SearchTrips(string? keyword = null)
+        public DataTable SearchTrips(string? keyword = null, bool futureOnly = false)
         {
             const string query = @"
                 SELECT
@@ -61,7 +62,8 @@ namespace BusTicketingSystem.Entities
                 INNER JOIN ROUTE r ON t.route_id = r.route_id
                 INNER JOIN BUS b ON t.bus_id = b.bus_id
                 INNER JOIN BUS_TYPE bt ON b.type_id = bt.type_id
-                WHERE (@keyword = ''
+                WHERE (@futureOnly = 0 OR t.departure_time > @now)
+                  AND (@keyword = ''
                     OR CAST(t.trip_id AS VARCHAR(20)) LIKE @pattern
                     OR r.origin LIKE @pattern
                     OR r.destination LIKE @pattern
@@ -75,6 +77,8 @@ namespace BusTicketingSystem.Entities
             var db = new DbConnection();
             SqlParameter[] parameters =
             {
+                new SqlParameter("@futureOnly", SqlDbType.Bit) { Value = futureOnly },
+                new SqlParameter("@now", SqlDbType.DateTime) { Value = DateTime.Now },
                 new SqlParameter("@keyword", SqlDbType.VarChar, 100) { Value = trimmed },
                 new SqlParameter("@pattern", SqlDbType.VarChar, 102) { Value = $"%{trimmed}%" }
             };
