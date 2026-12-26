@@ -71,7 +71,7 @@ namespace BusTicketingSystem.Forms
             lblSubtitle.ForeColor = Color.FromArgb(148, 163, 184);
             lblSubtitle.Location = new Point(36, 80);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(400, 25);
+            lblSubtitle.Size = new Size(386, 25);
             lblSubtitle.TabIndex = 2;
             lblSubtitle.Text = "Confirm your account to set a new password";
             // 
@@ -82,7 +82,7 @@ namespace BusTicketingSystem.Forms
             lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(33, 38);
             lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(300, 48);
+            lblTitle.Size = new Size(302, 48);
             lblTitle.TabIndex = 1;
             lblTitle.Text = "Forgot Password";
             // 
@@ -174,7 +174,7 @@ namespace BusTicketingSystem.Forms
             chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
             chkShowPassword.Location = new Point(44, 376);
             chkShowPassword.Name = "chkShowPassword";
-            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.Size = new Size(169, 29);
             chkShowPassword.TabIndex = 8;
             chkShowPassword.Text = "Show password";
             chkShowPassword.UseVisualStyleBackColor = true;
@@ -189,7 +189,7 @@ namespace BusTicketingSystem.Forms
             txtConfirmPassword.Location = new Point(44, 328);
             txtConfirmPassword.Name = "txtConfirmPassword";
             txtConfirmPassword.PlaceholderText = "Enter the new password again";
-            txtConfirmPassword.Size = new Size(392, 40);
+            txtConfirmPassword.Size = new Size(392, 37);
             txtConfirmPassword.TabIndex = 7;
             txtConfirmPassword.UseSystemPasswordChar = true;
             // 
@@ -213,7 +213,7 @@ namespace BusTicketingSystem.Forms
             txtNewPassword.Location = new Point(44, 248);
             txtNewPassword.Name = "txtNewPassword";
             txtNewPassword.PlaceholderText = "At least 6 characters";
-            txtNewPassword.Size = new Size(392, 40);
+            txtNewPassword.Size = new Size(392, 37);
             txtNewPassword.TabIndex = 5;
             txtNewPassword.UseSystemPasswordChar = true;
             // 
@@ -224,7 +224,7 @@ namespace BusTicketingSystem.Forms
             lblNewPassword.ForeColor = Color.FromArgb(51, 65, 85);
             lblNewPassword.Location = new Point(44, 220);
             lblNewPassword.Name = "lblNewPassword";
-            lblNewPassword.Size = new Size(150, 25);
+            lblNewPassword.Size = new Size(142, 25);
             lblNewPassword.TabIndex = 4;
             lblNewPassword.Text = "New Password";
             // 
@@ -237,7 +237,7 @@ namespace BusTicketingSystem.Forms
             txtPhone.Location = new Point(44, 168);
             txtPhone.Name = "txtPhone";
             txtPhone.PlaceholderText = "Phone number on your account";
-            txtPhone.Size = new Size(392, 40);
+            txtPhone.Size = new Size(392, 37);
             txtPhone.TabIndex = 3;
             // 
             // lblPhone
@@ -247,7 +247,7 @@ namespace BusTicketingSystem.Forms
             lblPhone.ForeColor = Color.FromArgb(51, 65, 85);
             lblPhone.Location = new Point(44, 140);
             lblPhone.Name = "lblPhone";
-            lblPhone.Size = new Size(180, 25);
+            lblPhone.Size = new Size(168, 25);
             lblPhone.TabIndex = 2;
             lblPhone.Text = "Registered Phone";
             // 
@@ -260,7 +260,7 @@ namespace BusTicketingSystem.Forms
             txtUserId.Location = new Point(44, 88);
             txtUserId.Name = "txtUserId";
             txtUserId.PlaceholderText = "Enter your numeric User ID";
-            txtUserId.Size = new Size(392, 40);
+            txtUserId.Size = new Size(392, 37);
             txtUserId.TabIndex = 1;
             // 
             // lblUserId
@@ -281,7 +281,7 @@ namespace BusTicketingSystem.Forms
             lblInstruction.ForeColor = Color.FromArgb(37, 99, 235);
             lblInstruction.Location = new Point(44, 20);
             lblInstruction.Name = "lblInstruction";
-            lblInstruction.Size = new Size(300, 25);
+            lblInstruction.Size = new Size(372, 25);
             lblInstruction.TabIndex = 0;
             lblInstruction.Text = "Enter your User ID and registered phone";
             // 

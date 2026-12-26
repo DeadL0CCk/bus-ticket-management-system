@@ -165,7 +165,7 @@ namespace BusTicketingSystem.Forms
             chkShowPassword.ForeColor = Color.FromArgb(51, 65, 85);
             chkShowPassword.Location = new Point(44, 234);
             chkShowPassword.Name = "chkShowPassword";
-            chkShowPassword.Size = new Size(150, 25);
+            chkShowPassword.Size = new Size(169, 29);
             chkShowPassword.TabIndex = 4;
             chkShowPassword.Text = "Show password";
             chkShowPassword.UseVisualStyleBackColor = true;
@@ -198,7 +198,7 @@ namespace BusTicketingSystem.Forms
             txtPassword.Location = new Point(44, 186);
             txtPassword.Name = "txtPassword";
             txtPassword.PlaceholderText = "Enter your password";
-            txtPassword.Size = new Size(392, 40);
+            txtPassword.Size = new Size(392, 37);
             txtPassword.TabIndex = 3;
             txtPassword.UseSystemPasswordChar = true;
             // 
@@ -222,7 +222,7 @@ namespace BusTicketingSystem.Forms
             txtUserId.Location = new Point(44, 102);
             txtUserId.Name = "txtUserId";
             txtUserId.PlaceholderText = "Enter numeric User ID (e.g. 1001)";
-            txtUserId.Size = new Size(392, 40);
+            txtUserId.Size = new Size(392, 37);
             txtUserId.TabIndex = 1;
             // 
             // lblUserId
